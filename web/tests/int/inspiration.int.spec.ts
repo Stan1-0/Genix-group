@@ -3,6 +3,7 @@ import { getPayload, type Payload } from 'payload'
 import sharp from 'sharp'
 import config from '@/payload.config'
 import { inspirationFor, toInspiration } from '@/inspiration/map'
+import { FALLBACK_INSPIRATION } from '@/inspiration/fallback'
 
 // Runs against the genix_test database with BLOB_READ_WRITE_TOKEN empty (vitest.config.mts): uploads go to web/media/.
 let payload: Payload
@@ -26,7 +27,9 @@ describe('inspiration collection', () => {
     const published = docs.map(toInspiration).filter((p) => p !== null)
     expect(inspirationFor('outdoor', published).map((p) => p.style)).toEqual(['Cedar pergola'])
     expect(inspirationFor('outdoor', published)[0].image.src).toMatch(/^\/api\/media\/file\//)
-    expect(inspirationFor('accent-walls', published)).toHaveLength(4) // still the starters
+    expect(inspirationFor('accent-walls', published)).toEqual(inspirationFor('accent-walls', [])) // still the starters
+    const starterIds = new Set(FALLBACK_INSPIRATION.map((p) => p.id))
+    expect(inspirationFor('accent-walls', published).every((p) => starterIds.has(p.id))).toBe(true)
   })
   it('rejects an SVG (no size, so the card would vanish)', async () => {
     const svg = await upload('logo.svg', 'image/svg+xml')
