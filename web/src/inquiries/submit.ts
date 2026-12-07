@@ -38,11 +38,14 @@ export async function submitInquiry(formData: FormData, js: boolean): Promise<Qu
   let result: QuoteResult
   let payload: Payload | null = null
   let phone: string | null = null
+  let inbox: string | null = null
   try {
     const h = await headers()
     const ip = (h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0] ?? 'unknown').trim()
     payload = await getPayload({ config })
-    phone = (await getSiteData(site)).phone // resolved before saving, so nothing after the save can fail the request
+    const siteData = await getSiteData(site) // resolved before saving, so nothing after the save can fail the request
+    phone = siteData.phone
+    inbox = siteData.inbox
     const t = Number(formData.get('t'))
     result = await processQuote(
       { site, form, raw: formDataToRawFor(formFor(site, form), formData), photoIds: formData.getAll('photos').map(String).slice(0, 10), ip, honeypot: String(formData.get('company_site') ?? ''), startedAt: Number.isFinite(t) && t > 0 ? t : null },
@@ -64,7 +67,7 @@ export async function submitInquiry(formData: FormData, js: boolean): Promise<Qu
     try {
       const id = result.inquiryId
       const p = payload
-      after(() => deliverInquiry(p, id, createMailer(process.env), { env: process.env, phone, adminOrigin: siteOrigin('hub'), photos: { settings: photoSettings(process.env), nowSec: Math.floor(Date.now() / 1000) } }).catch((e) => console.error('deliverInquiry', e)))
+      after(() => deliverInquiry(p, id, createMailer(process.env), { env: process.env, phone, inbox, adminOrigin: siteOrigin('hub'), photos: { settings: photoSettings(process.env), nowSec: Math.floor(Date.now() / 1000) } }).catch((e) => console.error('deliverInquiry', e)))
     } catch (err) {
       console.error('submitInquiry: scheduling delivery failed (the sweep will retry)', err)
     }

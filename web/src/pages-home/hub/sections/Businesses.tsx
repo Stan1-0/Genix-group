@@ -184,7 +184,7 @@ export function Businesses() {
               <li>Branding &amp; design</li>
             </ul>
             <div className="panel-cta">
-              <a className="btn-accent" href="mailto:hello@thegenixgroup.com?subject=Genix%20Multimedia%20enquiry">
+              <a className="btn-accent" href="mailto:multimedia@thegenixgroup.com?subject=Genix%20Multimedia%20enquiry">
                 Book a shoot <span aria-hidden="true">↗</span>
               </a>
               <a className="host" href={multimedia}>

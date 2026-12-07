@@ -27,6 +27,15 @@ describe('deliverInquiry', () => {
     const after = await payload.findByID({ collection: 'inquiries', id: doc.id })
     expect([after.emailSent, after.customerEmailSent, after.emailAttempts]).toEqual([true, true, 1])
   })
+  it("sends to the division's own inbox when it has one, and the customer's replies go there too", async () => {
+    const sent: Mail[] = []
+    const doc = await make()
+    await deliverInquiry(payload, doc.id, async (m) => { sent.push(m) }, { ...opts, inbox: 'logistics@thegenixgroup.com' })
+    expect(sent.map((m) => [m.to, m.replyTo])).toEqual([
+      ['logistics@thegenixgroup.com', 'ana@example.com'],
+      ['ana@example.com', 'logistics@thegenixgroup.com'],
+    ])
+  })
   it('retries once immediately, then records the failure without throwing', async () => {
     let calls = 0
     const doc = await make({ email: null })
@@ -97,6 +106,12 @@ describe('retryUnsent resilience', () => {
     const r = await retryUnsent(payload, async (m) => { sent.push(m) }, { env, phoneFor: async () => null, adminOrigin: 'https://thegenixgroup.com', now: new Date(), retryDelayMs: 0 })
     expect(r.retried).toBe(2)
     expect(sent.map((m) => m.idempotencyKey)).toContain(`${good.reference}:team`)
+  })
+  it("routes each retried inquiry to its division's inbox", async () => {
+    const doc = await make()
+    const sent: Mail[] = []
+    await retryUnsent(payload, async (m) => { sent.push(m) }, { env, phoneFor: async () => null, inboxFor: async (s) => (s === 'logistics' ? 'logistics@thegenixgroup.com' : null), adminOrigin: 'https://thegenixgroup.com', now: new Date(), retryDelayMs: 0 })
+    expect(sent.find((m) => m.idempotencyKey === `${doc.reference}:team`)?.to).toBe('logistics@thegenixgroup.com')
   })
 })
 

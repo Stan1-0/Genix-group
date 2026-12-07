@@ -87,6 +87,8 @@ On production the quote form says it can't take requests online yet until `RESEN
    `INQUIRY_FROM=quotes@thegenixgroup.com`, `IP_HASH_SALT` (e.g. `openssl rand -hex 32`), `CRON_SECRET` (same way).
 3. Redeploy. Failed emails are retried daily at 14:00 UTC and from the "Send email again" button in /admin.
 
+**Per-division inboxes:** each site's enquiries go to its Email under Admin → Sites (e.g. `logistics@thegenixgroup.com`), and the customer's replies go there too. A site with no Email uses `INQUIRY_TO`. The address must be a real mailbox or alias (the domain's mail is Microsoft 365; aliases are added on a user in the admin center) before you enter it, or enquiries bounce.
+
 `CRON_SECRET` is needed for the daily retry; without it, failed emails only go out when someone presses "Send email again" in /admin.
 Vercel BotID needs no dashboard setup: it works once the site is deployed on Vercel, and local dev always passes the check.
 
