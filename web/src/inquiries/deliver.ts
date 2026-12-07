@@ -51,7 +51,8 @@ async function recentlyAutoReplied(payload: Payload, id: number | string, email:
   return docs.some((d) => d.email?.trim().toLowerCase() === email.trim().toLowerCase())
 }
 
-type DeliverOpts = { env: Env; phone: string | null; adminOrigin: string; retryDelayMs?: number; photos?: { settings: PhotoSettings | null; nowSec: number } }
+/** `inbox` is the division's own address (its CMS email); without one, enquiries go to INQUIRY_TO. */
+type DeliverOpts = { env: Env; phone: string | null; inbox?: string | null; adminOrigin: string; retryDelayMs?: number; photos?: { settings: PhotoSettings | null; nowSec: number } }
 const THIRTY_DAYS = 30 * 86_400
 const photoOpts = (env: Env) => ({ settings: photoSettings(env), nowSec: Math.floor(Date.now() / 1000) })
 
@@ -62,7 +63,7 @@ export async function deliverInquiry(payload: Payload, id: number | string, mail
   const contact = { name: doc.name, phone: doc.phone ?? null, email: doc.email ?? null, notes: doc.notes ?? null }
   const data = def.fromStored((doc.details ?? {}) as Record<string, unknown>, contact)
   const from = `Genix ${SITES[site].shortName} <${opts.env.INQUIRY_FROM || 'quotes@thegenixgroup.com'}>`
-  const inbox = opts.env.INQUIRY_TO || 'hello@thegenixgroup.com'
+  const inbox = opts.inbox || opts.env.INQUIRY_TO || 'hello@thegenixgroup.com'
   const update: Record<string, unknown> = { emailAttempts: (doc.emailAttempts ?? 0) + 1 }
   const errors: string[] = []
   const delay = opts.retryDelayMs ?? RETRY_DELAY_MS
@@ -94,7 +95,7 @@ export async function deliverInquiry(payload: Payload, id: number | string, mail
 }
 
 /** `production` gates photo clean-up: only the Production deployment may delete Cloudinary uploads (default off). */
-export async function retryUnsent(payload: Payload, mailer: Mailer, opts: { env: Env; phoneFor: (site: SiteKey) => Promise<string | null>; adminOrigin: string; now: Date; retryDelayMs?: number; production?: boolean }) {
+export async function retryUnsent(payload: Payload, mailer: Mailer, opts: { env: Env; phoneFor: (site: SiteKey) => Promise<string | null>; inboxFor?: (site: SiteKey) => Promise<string | null>; adminOrigin: string; now: Date; retryDelayMs?: number; production?: boolean }) {
   const { docs } = await payload.find({
     collection: 'inquiries', limit: 100, depth: 0, sort: 'createdAt',
     where: { and: [{ emailAttempts: { less_than: MAX_ATTEMPTS } }, { or: [{ emailSent: { equals: false } }, { and: [{ customerEmailSent: { equals: false } }, { email: { exists: true } }] }] }] },
@@ -102,7 +103,8 @@ export async function retryUnsent(payload: Payload, mailer: Mailer, opts: { env:
   for (const doc of docs) {
     // One inquiry that can't be delivered (e.g. a division with no form definition) must not stop the rest.
     try {
-      await deliverInquiry(payload, doc.id, mailer, { env: opts.env, phone: await opts.phoneFor(doc.division as SiteKey), adminOrigin: opts.adminOrigin, retryDelayMs: opts.retryDelayMs, photos: photoOpts(opts.env) })
+      const site = doc.division as SiteKey
+      await deliverInquiry(payload, doc.id, mailer, { env: opts.env, phone: await opts.phoneFor(site), inbox: (await opts.inboxFor?.(site)) ?? null, adminOrigin: opts.adminOrigin, retryDelayMs: opts.retryDelayMs, photos: photoOpts(opts.env) })
     } catch (err) {
       console.error(`retryUnsent: delivery failed for inquiry ${doc.id}`, err)
     }
@@ -132,9 +134,9 @@ export async function cleanupPhotos(payload: Payload, client: PhotoClient | null
 
 /**
  * Admin button: checks the user may read this inquiry (throws otherwise), then delivers now.
- * The caller supplies the division phone (the endpoint looks it up) so this stays free of server-only site data.
+ * The caller supplies the division phone and inbox (the endpoint looks them up) so this stays free of server-only site data.
  */
-export async function resendInquiry(payload: Payload, id: number | string, user: unknown, mailer: Mailer, phone: string | null = null) {
+export async function resendInquiry(payload: Payload, id: number | string, user: unknown, mailer: Mailer, phone: string | null = null, inbox: string | null = null) {
   await payload.findByID({ collection: 'inquiries', id, depth: 0, overrideAccess: false, user: user as TypedUser })
-  await deliverInquiry(payload, id, mailer, { env: process.env, phone, adminOrigin: siteOrigin('hub'), photos: photoOpts(process.env) })
+  await deliverInquiry(payload, id, mailer, { env: process.env, phone, inbox, adminOrigin: siteOrigin('hub'), photos: photoOpts(process.env) })
 }

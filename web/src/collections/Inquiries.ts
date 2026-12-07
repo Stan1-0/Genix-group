@@ -69,8 +69,8 @@ export const Inquiries: CollectionConfig = {
         }
         try {
           const { getSiteData } = await import('@/sites/data')
-          const phone = (await getSiteData(division)).phone
-          await resendInquiry(req.payload, id, req.user, createMailer(process.env), phone)
+          const { phone, inbox } = await getSiteData(division)
+          await resendInquiry(req.payload, id, req.user, createMailer(process.env), phone, inbox)
           const doc = await req.payload.findByID({ collection: 'inquiries', id, depth: 0 })
           return Response.json({ emailSent: doc.emailSent, customerEmailSent: doc.customerEmailSent, lastEmailError: doc.lastEmailError ?? null })
         } catch (err) {

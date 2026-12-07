@@ -15,6 +15,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ site: st
   const result = await retryUnsent(payload, createMailer(process.env), {
     env: process.env,
     phoneFor: async (s: SiteKey) => (await getSiteData(s)).phone,
+    inboxFor: async (s: SiteKey) => (await getSiteData(s)).inbox,
     adminOrigin: siteOrigin('hub'),
     now: new Date(),
     // Only Production may delete Cloudinary photos: Preview/local share the account but not the database.

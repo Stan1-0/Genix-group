@@ -123,7 +123,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     logo: null, // no logo supplied yet: text wordmark
     icons: '/icons/hub',
     nav: [], // no pages beyond the home page yet: links would 404
-    cta: { label: 'Get a quote', href: 'mailto:hello@thegenixgroup.com?subject=Genix%20Multimedia%20enquiry' }, // no contact page yet
+    cta: { label: 'Get a quote', href: 'mailto:multimedia@thegenixgroup.com?subject=Genix%20Multimedia%20enquiry' }, // no contact page yet
     heroGold: null,
     summary: 'Photography, video, branding and design for businesses and the people behind them.',
     knowsAbout: ['Photography', 'Video production', 'Branding', 'Design'],

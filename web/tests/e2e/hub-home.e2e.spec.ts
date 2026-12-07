@@ -78,7 +78,7 @@ for (const [label, viewport, mobile] of [
       expect(hrefs.map((h) => h.replace(/^https?:\/\/([a-z]+)\..*?\/(#quote)$/, '$1/$2'))).toEqual([
         'logistics/#quote',
         'homeupgrades/#quote',
-        'mailto:hello@thegenixgroup.com?subject=Genix%20Multimedia%20enquiry',
+        'mailto:multimedia@thegenixgroup.com?subject=Genix%20Multimedia%20enquiry',
       ])
     })
 

@@ -8,6 +8,7 @@ describe('toSiteData', () => {
       heroSubheading: '',
       phone: null,
       email: 'hello@thegenixgroup.com',
+      inbox: null,
       areaServed: null,
       regions: [],
       seoTitle: null,
@@ -34,6 +35,10 @@ describe('toSiteData', () => {
     expect(d.areaServed).toEqual({ type: 'Country', name: 'United States' })
     expect(d.regions).toEqual(['California'])
     expect(d.seoDescription).toBe('Group description')
+  })
+  it('inbox is the CMS email only, never the group fallback', () => {
+    expect(toSiteData('logistics', { email: ' logistics@thegenixgroup.com ' }).inbox).toBe('logistics@thegenixgroup.com')
+    expect(toSiteData('logistics', { email: '' }).inbox).toBeNull()
   })
   it('treats a blank area as none and defaults the area type to Country', () => {
     expect(toSiteData('logistics', { areaServed: '  ', areaServedType: 'State' }).areaServed).toBeNull()

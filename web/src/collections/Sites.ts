@@ -37,7 +37,7 @@ export const Sites: CollectionConfig = {
     { name: 'heroHeading', type: 'text' },
     { name: 'heroSubheading', type: 'textarea' },
     { name: 'phone', type: 'text', admin: { description: 'US format, e.g. (619) 555-0100' } },
-    { name: 'email', type: 'email' },
+    { name: 'email', type: 'email', admin: { description: 'Shown on this site, and where its form enquiries are sent. Must be a working mailbox or alias. Empty: the group inbox (INQUIRY_TO).' } },
     {
       name: 'address',
       type: 'group',

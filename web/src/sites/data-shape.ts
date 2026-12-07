@@ -11,6 +11,8 @@ export type SiteData = {
   heroSubheading: string
   phone: string | null
   email: string | null
+  /** The email set in the CMS for this site, with no group fallback: where its form enquiries go (null → INQUIRY_TO). */
+  inbox: string | null
   /** The whole area served (structured data), e.g. the United States. */
   areaServed: { type: AreaType; name: string } | null
   /** Optional regions to list on the site. */
@@ -55,6 +57,7 @@ export function toSiteData(key: SiteKey, doc: SiteDoc | null): SiteData {
     heroSubheading: text(doc?.heroSubheading) ?? '',
     phone: text(doc?.phone),
     email: text(doc?.email) ?? GROUP_EMAIL,
+    inbox: text(doc?.email)?.trim() ?? null,
     areaServed: text(doc?.areaServed) ? { type: doc?.areaServedType ?? 'Country', name: doc!.areaServed!.trim() } : null,
     regions: (doc?.regions ?? []).map((r) => r.name.trim()).filter(Boolean),
     seoTitle: text(doc?.seoTitle),
