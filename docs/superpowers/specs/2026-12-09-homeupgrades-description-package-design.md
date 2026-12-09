@@ -11,7 +11,7 @@ The client supplied one approved description package for Genix Home Upgrade and 
 ## Decisions (owner, 2026-12-09)
 
 - **About:** a new `/about` page on the Home Upgrade site (today it is a 404 there), linked from the nav and footer.
-- **Service area:** "San Diego and Chula Vista" **everywhere**: visible copy, `<title>`s, meta descriptions and structured data. No "California" and no lone "Chula Vista" left in Home Upgrades copy.
+- **Service area:** "San Diego and Chula Vista" **everywhere**: visible copy, `<title>`s, meta descriptions and structured data. No "California" and no lone "Chula Vista" left in Home Upgrade copy.
 - **"Licensed and insured": not used.** Do not add it anywhere.
 - **Scope: targeted.** About page, hero lead, summary/meta copy, location wording, and the Process "build" step. The voice of the other home sections (Approach, Services intro, Quote) is left alone.
 - Out of the website: GBP summary, social bios and the spoken pitch. They are handed back to the client as is.
@@ -25,7 +25,7 @@ The client supplied one approved description package for Genix Home Upgrade and 
 5. Tagline exactly: **From Blueprint to Beautiful.** (already `SITES.homeupgrades.tagline`; no change).
 6. Brand name: **"Genix Home Upgrade"** (owner, 2026-12-09), matching the logo artwork. This overrides the package, which used "Upgrades"; the package's copy is adapted to the singular wherever it is used. See §4.
 
-## 1. New page: Home Upgrades `/about`
+## 1. New page: Home Upgrade `/about`
 
 Route `web/src/app/(sites)/[site]/about/page.tsx` today renders the hub and 404s every other site. It gains a `homeupgrades` branch rendering a new `HomeUpgradesAbout` (`web/src/pages-home/homeupgrades/About.tsx`). Logistics and Multimedia stay 404. Text lives in code, like the hub About page. No motion.
 
@@ -43,9 +43,9 @@ Content, top to bottom:
 
 Metadata: `pageMetadata('homeupgrades', '/about', { title: 'About', description: 'Genix Home Upgrade designs and builds accent walls, custom TV units, outdoor structures and handyman repairs for homes and businesses in San Diego and Chula Vista.' })`. Add `/about` to `SITES.homeupgrades.pages` (sitemap).
 
-Links: `SITES.homeupgrades.nav` gains "About" → `/about` (before "Contact"); `DivisionFooter` Home Upgrades "Company" column gains "About" first.
+Links: `SITES.homeupgrades.nav` gains "About" → `/about` (before "Contact"); `DivisionFooter` Home Upgrade "Company" column gains "About" first.
 
-Prototype first, as for the hub About page: `design/homeupgrades-about.html` using the existing Home Upgrades stylesheet, new scoped `.about-*` rules, port with `npm run port:css` (never hand-edit generated CSS), screenshot parity desktop + phone.
+Prototype first, as for the hub About page: `design/homeupgrades-about.html` using the existing Home Upgrade stylesheet, new scoped `.about-*` rules, port with `npm run port:css` (never hand-edit generated CSS), screenshot parity desktop + phone.
 
 ## 2. Edits to existing copy
 
@@ -61,14 +61,14 @@ Prototype first, as for the hub About page: `design/homeupgrades-about.html` usi
 | Process step "The build" (`Process.tsx`) | "The Genix crew does the work and keeps you updated as it goes." | "The Genix crew does the work, protects your floors and furniture, keeps the jobsite clean and keeps you updated as it goes." |
 | Service `seoTitle`s, eyebrows, "Where do you work?" FAQs, meta descriptions, services index title (`services.ts`) | "…in California", "For your home · California" | "…in San Diego & Chula Vista", "For your home · San Diego & Chula Vista"; FAQ answer "We serve homes and businesses in San Diego and Chula Vista." |
 | Contact page description (`contact/page.tsx`) | "…handyman work in California." | "…handyman work in San Diego and Chula Vista." |
-| `ContactCard` fallback for Home Upgrades | "Serving California" | "Serving San Diego and Chula Vista" |
+| `ContactCard` fallback for Home Upgrade | "Serving California" | "Serving San Diego and Chula Vista" |
 
 `services.ts` header comment says to add nothing the sites don't already say; the client package is now the source for these lines, so the comment is updated to cite it.
 
 ## 3. Structured data and CMS
 
-- **areaServed:** Home Upgrades JSON-LD emits two places, `[{ '@type': 'City', name: 'San Diego' }, { '@type': 'City', name: 'Chula Vista' }]`, held in the site registry (`SiteConfig.areaServedPlaces`, optional, Home Upgrades only), taking precedence over the single CMS `areaServed` value. Logistics is unchanged.
-- **CMS values (production):** `heroSubheading`, `seoDescription` and `areaServed` for Home Upgrades live in Payload, and `seed.ts` only creates missing records. So: update `seed.ts` for new environments **and** change the three fields in the admin on production (owner step, listed in the PR). No migration: these are content values, not schema.
+- **areaServed:** Home Upgrade JSON-LD emits two places, `[{ '@type': 'City', name: 'San Diego' }, { '@type': 'City', name: 'Chula Vista' }]`, held in the site registry (`SiteConfig.areaServedPlaces`, optional, Home Upgrade only), taking precedence over the single CMS `areaServed` value. Logistics is unchanged.
+- **CMS values (production):** `heroSubheading`, `seoDescription` and `areaServed` for Home Upgrade live in Payload, and `seed.ts` only creates missing records. So: update `seed.ts` for new environments **and** change the three fields in the admin on production (owner step, listed in the PR). No migration: these are content values, not schema.
 - `SITE_DATA_SHAPE` is not bumped (the `SiteData` shape is unchanged).
 
 ## 4. Brand rename: "Genix Home Upgrades" → "Genix Home Upgrade"
@@ -87,7 +87,7 @@ A unit guard fails if "Genix Home Upgrades" or a capitalised "Home Upgrades" lab
 
 - **E2E:** `about.e2e.spec.ts` now expects `/about` on homeupgrades to render (h1, the three `<h2>`s, four service links, "Contact us to plan your upgrade." → `/contact`, one `<main>`, exact title and canonical, no sideways scroll at 320 px); logistics and multimedia still 404; the homeupgrades sitemap lists `/about`. Add homeupgrades `/about` to the axe/console checks in `quality.e2e` and to `links.e2e`.
 - **Updated expectations:** `homeupgrades-home.e2e` (title, promise strip), `services.e2e` and `service-detail.e2e` (titles), `contact-card.test.ts`, `service-detail.test.ts` (`/San Diego/`).
-- **New guard (unit):** no Home Upgrades copy in `services.ts`/`config.ts` contains "California"; HU `knowsAbout`/offers/footer services keep the fixed order.
+- **New guard (unit):** no Home Upgrade copy in `services.ts`/`config.ts` contains "California"; HU `knowsAbout`/offers/footer services keep the fixed order.
 - **Parity:** new About prototype; home page parity updated for the copy changes.
 
 ## Out of scope
