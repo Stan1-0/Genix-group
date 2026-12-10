@@ -1,6 +1,6 @@
 # Home Upgrade description package — design
 
-**Date:** 2026-12-09 · **Status:** draft from brainstorming (rename added), awaiting owner review
+**Date:** 2026-12-09 · **Status:** approved by the owner 2026-12-10
 **Source:** client document "Genix Home Upgrade — Multi-Platform Business Description Package" (About narrative, GBP summary, social bios, elevator pitch, consistency rules).
 **Builds on:** `2026-10-06-hub-about-page-design.md` (code-held About text, prototype first), `2026-10-11-homeupgrades-service-detail-pages-design.md`, `2026-10-12-division-services-pages-design.md`.
 
