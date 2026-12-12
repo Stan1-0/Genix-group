@@ -9,6 +9,9 @@ export const DIVISION_KEYS = ['logistics', 'homeupgrades', 'multimedia'] as cons
 
 export type NavItem = { label: string; href: string }
 
+/** A schema.org place a site serves. */
+export type Place = { type: 'City' | 'State' | 'Country' | 'AdministrativeArea'; name: string }
+
 export type SiteConfig = {
   key: SiteKey
   name: string
@@ -35,6 +38,9 @@ export type SiteConfig = {
   offers: string[]
   /** Paths listed in the sitemap. Later phases add pages here as they ship. */
   pages: string[]
+  /** Where this site works, held in code (see sites/area.ts). When set it wins over the CMS areaServed:
+      `label` in copy (footer, contact card), `places` in structured data. */
+  area?: { label: string; places: readonly Place[] }
 }
 
 
@@ -110,6 +116,8 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     knowsAbout: ['Accent walls', 'Custom TV units', 'Marble wall panels', 'Decks', 'Patios', 'Pergolas', 'Handyman services', 'TV wall mounting', 'Reception accent walls'],
     offers: ['Accent walls and TV units', 'Outdoor builds', 'Handyman services'],
     pages: ['/', '/contact', '/services', '/services/accent-walls', '/services/outdoor', '/services/handyman', '/services/reception', '/work'],
+    // Client description package (spec 2026-12-09): always name both markets together.
+    area: { label: 'San Diego and Chula Vista', places: [{ type: 'City', name: 'San Diego' }, { type: 'City', name: 'Chula Vista' }] },
   },
   multimedia: {
     key: 'multimedia',

@@ -103,6 +103,10 @@ describe('siteJsonLd', () => {
       areaServed: { '@type': 'Country', name: 'United States' },
     })
   })
+  it('gives Home Upgrade both of its cities, over a stale CMS value', () => {
+    const ld = siteJsonLd('homeupgrades', toSiteData('homeupgrades', { areaServed: 'California', areaServedType: 'State' }), root)
+    expect(ld.areaServed).toEqual([{ '@type': 'City', name: 'San Diego' }, { '@type': 'City', name: 'Chula Vista' }])
+  })
   it('leaves out areaServed when no area is set', () => {
     expect(siteJsonLd('multimedia', toSiteData('multimedia', null), root)).not.toHaveProperty('areaServed')
   })

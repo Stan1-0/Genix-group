@@ -1,4 +1,5 @@
 import { SITES, siteOrigin, type SiteKey } from '@/sites/config'
+import { areaLabel } from '@/sites/area'
 import type { SiteData } from '@/sites/data-shape'
 
 const PRIVACY_URL = `${siteOrigin('hub')}/privacy`
@@ -94,7 +95,7 @@ export function DivisionFooter({ site, data }: { site: SiteKey; data: SiteData }
             {site === 'logistics' ? (
               <li><a href={cfg.cta.href}>Get a quote</a></li>
             ) : (
-              <li>Serving {data.areaServed ? data.areaServed.name : <span className="ph">[service area]</span>}</li>
+              <li>Serving {areaLabel(site, data) ?? <span className="ph">[service area]</span>}</li>
             )}
           </ul>
         </div>

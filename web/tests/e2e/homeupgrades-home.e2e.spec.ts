@@ -24,9 +24,11 @@ for (const [label, viewport, mobile] of [
 
     test('placeholders are visibly marked', async ({ page }) => {
       await page.goto(URL)
-      // Three placeholders when no phone is set ([service area] + two Call buttons); with a phone the Call ones are real.
+      // Two placeholders when no phone is set (the two Call buttons); with a phone they are real. The footer's
+      // service area comes from the registry (sites/area.ts), so it is never a placeholder.
       const hasPhone = (await page.locator('a[href^="tel:"]:not([href="tel:+10000000000"])').count()) > 0
-      expect(await page.locator('.ph').count()).toBeGreaterThanOrEqual(hasPhone ? 1 : 3)
+      expect(await page.locator('.ph').count()).toBeGreaterThanOrEqual(hasPhone ? 0 : 2)
+      await expect(page.locator('footer')).toContainText('Serving San Diego and Chula Vista')
     })
 
     if (mobile) {

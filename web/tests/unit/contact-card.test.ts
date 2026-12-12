@@ -25,7 +25,8 @@ describe('ContactCard', () => {
   })
   it('has the Home Upgrade wording and fallback area', () => {
     const out = html('homeupgrades', null)
-    expect(out).toContain('Serving California')
+    expect(out).toContain('Serving San Diego and Chula Vista')
+    expect(html('homeupgrades', { areaServed: 'California' })).toContain('Serving San Diego and Chula Vista')
     expect(out).toContain('to arrange a visit')
     expect(out).not.toMatch(/hours/i)
   })

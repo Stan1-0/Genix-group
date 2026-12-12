@@ -1,4 +1,5 @@
 import { SITES, siteOrigin } from '@/sites/config'
+import { areaServedLd } from '@/sites/area'
 import type { SiteData } from '@/sites/data-shape'
 
 export type ServiceSite = 'logistics' | 'homeupgrades'
@@ -189,7 +190,7 @@ export const QUOTING: Record<ServiceSite, readonly string[]> = {
 export function servicesJsonLd(site: ServiceSite, data: SiteData, root?: string): Record<string, unknown> {
   const origin = siteOrigin(site, root)
   const provider = { '@type': SITES[site].schemaType, name: SITES[site].name, url: `${origin}/` }
-  const areaServed = data.areaServed ? { areaServed: { '@type': data.areaServed.type, name: data.areaServed.name } } : {}
+  const areaServed = areaServedLd(site, data)
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -232,7 +233,7 @@ export function serviceDetailJsonLd(item: ServiceItem, data: SiteData, root?: st
   const url = `${origin}/services/${item.id}`
   const parentOrganization = { '@type': 'Organization', name: SITES.hub.name, url: `${siteOrigin('hub', root)}/` }
   const provider = { '@type': SITES[site].schemaType, name: SITES[site].name, url: `${origin}/`, parentOrganization }
-  const areaServed = data.areaServed ? { areaServed: { '@type': data.areaServed.type, name: data.areaServed.name } } : {}
+  const areaServed = areaServedLd(site, data)
   return {
     '@context': 'https://schema.org',
     '@graph': [

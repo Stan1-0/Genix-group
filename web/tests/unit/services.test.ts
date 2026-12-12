@@ -36,4 +36,8 @@ describe('servicesJsonLd', () => {
     expect(ld.itemListElement).toHaveLength(4)
     expect(ld.itemListElement[0]).toMatchObject({ position: 1, item: { '@type': 'Service', name: 'Accent walls & TV units', url: 'https://homeupgrades.thegenixgroup.com/services/accent-walls', provider: { name: 'Genix Home Upgrade' } } })
   })
+  it('gives each Home Upgrade service both cities, over a stale CMS value', () => {
+    const ld = servicesJsonLd('homeupgrades', toSiteData('homeupgrades', { areaServed: 'California' }), root) as { itemListElement: { item: { areaServed: unknown } }[] }
+    for (const el of ld.itemListElement) expect(el.item.areaServed).toEqual([{ '@type': 'City', name: 'San Diego' }, { '@type': 'City', name: 'Chula Vista' }])
+  })
 })

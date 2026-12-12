@@ -52,6 +52,10 @@ describe('serviceDetailJsonLd', () => {
       'https://homeupgrades.thegenixgroup.com/services/handyman',
     ])
   })
+  it('serves San Diego and Chula Vista, over a stale CMS value', () => {
+    const ld = serviceDetailJsonLd(huServiceBySlug('handyman')!, toSiteData('homeupgrades', { areaServed: 'California' }), root) as { '@graph': { areaServed?: unknown }[] }
+    expect(ld['@graph'][0].areaServed).toEqual([{ '@type': 'City', name: 'San Diego' }, { '@type': 'City', name: 'Chula Vista' }])
+  })
 })
 
 describe('serviceDetailJsonLd for Logistics', () => {
