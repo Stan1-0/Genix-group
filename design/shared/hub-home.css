@@ -25,7 +25,7 @@
         --line: #dcd8cf;
 
         /* Division colours, as in the group logo's descriptor (owner, 2026-09-30):
-           Logistics gold, Home Upgrades navy, Multimedia black. On dark grounds the
+           Logistics gold, Home Upgrade navy, Multimedia black. On dark grounds the
            navy and black read as light tints (--*-light). */
         --move: var(--gold);
         --make: #012247;
@@ -116,7 +116,7 @@
       }
       /* Hub headline: each phrase in its division's colour from the logo (owner,
          2026-09-30). Haul = Logistics gold (display gold: 3:1 on paper at this size),
-         Build = Home Upgrades navy, Show = Multimedia black. */
+         Build = Home Upgrade navy, Show = Multimedia black. */
       .tone-logistics {
         color: var(--gold-display);
       }
@@ -145,7 +145,7 @@
         width: auto;
       }
       /* Footer lockup: mark + wordmark + tagline as live text (the logo file's
-         tagline says "Construction"; the division is Home Upgrades).
+         tagline says "Construction"; the division is Home Upgrade).
          On a light tile so the black lettering reads on the black footer. */
       .logo-tile {
         display: inline-flex;
@@ -819,7 +819,7 @@
         background: rgba(11, 11, 12, 0.98);
       }
 
-      /* Project viewer (as on the Home Upgrades site; native dialog, Flip grows the photo out of its card) */
+      /* Project viewer (as on the Home Upgrade site; native dialog, Flip grows the photo out of its card) */
       .viewer {
         border: 0;
         padding: 0;

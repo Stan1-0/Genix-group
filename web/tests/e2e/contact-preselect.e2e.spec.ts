@@ -19,7 +19,7 @@ test('Logistics junk or repeated kind falls back to the default', async ({ page 
   }
 })
 
-test('Home Upgrades ?project and ?property check those pills', async ({ page }) => {
+test('Home Upgrade ?project and ?property check those pills', async ({ page }) => {
   await page.goto(`${HU}?project=accent&property=business`)
   await expect(page.locator('input[name="project"][value="accent"]')).toBeChecked()
   await expect(page.locator('input[name="property"][value="business"]')).toBeChecked()

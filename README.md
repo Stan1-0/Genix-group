@@ -1,6 +1,6 @@
 # The Genix Group: websites
 
-Source for **thegenixgroup.com** and the three division sites (Logistics, Home Upgrades,
+Source for **thegenixgroup.com** and the three division sites (Logistics, Home Upgrade,
 Multimedia). One Next.js 16 app with an embedded Payload CMS 3 serves all four domains,
 routed by host in `web/src/proxy.ts`.
 

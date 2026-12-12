@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-// One page per Logistics and Home Upgrades service; everything else is a 404.
+// One page per Logistics and Home Upgrade service; everything else is a 404.
 export default async function ServiceDetail({ params }: Props) {
   const { site, slug } = await params
   const item = isServiceSite(site) ? serviceBySlug(site, slug) : undefined

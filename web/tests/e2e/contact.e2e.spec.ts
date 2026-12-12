@@ -73,11 +73,11 @@ test('homeupgrades /contact: heading, details card, the quote form, metadata', a
   await expect(page.locator('.contact-card')).not.toContainText(/hours/i)
   await expect(page.locator('#hu-quote-form')).toHaveCount(1)
   await expect(page.locator('main#main')).toHaveCount(1)
-  expect(await page.title()).toBe('Contact | Genix Home Upgrades')
+  expect(await page.title()).toBe('Contact | Genix Home Upgrade')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', HU)
 })
 
-test('a request sent from the Home Upgrades /contact becomes an inquiry (no JS)', async ({ browser }) => {
+test('a request sent from the Home Upgrade /contact becomes an inquiry (no JS)', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
   await page.goto(HU)
   // No JS: both steps are visible; the pills are radios.
@@ -94,7 +94,7 @@ test('a request sent from the Home Upgrades /contact becomes an inquiry (no JS)'
   await page.context().close()
 })
 
-test('the pinned quote bar never shows on the Home Upgrades /contact (phone), and nothing scrolls sideways at 320 px', async ({ page }) => {
+test('the pinned quote bar never shows on the Home Upgrade /contact (phone), and nothing scrolls sideways at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto(HU)
   await page.mouse.wheel(0, 900)

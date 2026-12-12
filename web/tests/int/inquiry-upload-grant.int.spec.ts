@@ -12,7 +12,7 @@ beforeAll(async () => { payload = await getPayload({ config: await config }) })
 beforeEach(async () => { await payload.delete({ collection: 'rate-hits', where: { id: { exists: true } } }) })
 
 describe('grantUpload', () => {
-  it('grants a signed upload on Home Upgrades only', async () => {
+  it('grants a signed upload on Home Upgrade only', async () => {
     const r = await grantUpload({ site: 'homeupgrades', body, ip: '203.0.113.9' }, deps())
     expect(r.status).toBe(200)
     expect(r.json).toMatchObject({ uploadUrl: 'https://api.cloudinary.com/v1_1/demo-cloud/image/upload' })

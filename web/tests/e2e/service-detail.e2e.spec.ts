@@ -20,7 +20,7 @@ for (const [slug, p] of Object.entries(PAGES)) {
     const more = await page.locator('.svcd-more a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
     expect(more).toHaveLength(3)
     expect(more).not.toContain(`/services/${slug}`)
-    expect(await page.title()).toBe(`${p.seo} | Genix Home Upgrades`)
+    expect(await page.title()).toBe(`${p.seo} | Genix Home Upgrade`)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${BASE}/${slug}`)
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents()
     expect(ld.some((t) => t.includes('"FAQPage"') && t.includes('"BreadcrumbList"'))).toBe(true)
@@ -58,7 +58,7 @@ test('phone: Get a quote lands on the form, below the sticky header', async ({ p
   }).toPass()
 })
 
-test('a request sent from a detail page (no JS) becomes a Home Upgrades inquiry', async ({ browser }) => {
+test('a request sent from a detail page (no JS) becomes a Home Upgrade inquiry', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
   await page.goto(`${BASE}/handyman`)
   await page.check('input[name="property"][value="home"]')

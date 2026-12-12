@@ -39,7 +39,7 @@ export const Inquiries: CollectionConfig = {
         const client = await makePhotoClient(process.env)
         if (!client) return
         try {
-          // Never delete a photo another Home Upgrades enquiry still references; if this lookup fails, delete nothing.
+          // Never delete a photo another Home Upgrade enquiry still references; if this lookup fails, delete nothing.
           const { docs } = await req.payload.find({
             collection: 'inquiries', depth: 0, pagination: false, select: { details: true }, req,
             where: { and: [{ division: { equals: 'homeupgrades' } }, { id: { not_equals: doc.id } }] },

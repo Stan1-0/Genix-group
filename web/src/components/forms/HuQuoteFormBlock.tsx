@@ -8,7 +8,7 @@ import type { HuPreselect } from '@/inquiries/forms/preselect'
 
 const PRIVACY_URL = `${siteOrigin('hub')}/privacy`
 
-/* The Home Upgrades tap-to-pick quote form (home Quote section, Contact page).
+/* The Home Upgrade tap-to-pick quote form (home Quote section, Contact page).
    Without JS it is one ordinary form (both steps showing, no photo block) posting to submitQuoteForm,
    which lands on /quote/sent. With JS, HuQuoteForm shows one step at a time, validates inline,
    uploads photos through /uploads and sends through submitQuote. The photo block only works when

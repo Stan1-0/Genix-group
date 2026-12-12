@@ -12,10 +12,10 @@ describe('pageMetadata', () => {
   })
   it('uses "<Page> | <Site>" elsewhere', () => {
     const m = pageMetadata('homeupgrades', '/services', { title: 'Services', description: 'What we do' }, root)
-    expect(m.title).toEqual({ absolute: 'Services | Genix Home Upgrades' })
+    expect(m.title).toEqual({ absolute: 'Services | Genix Home Upgrade' })
     expect(m.description).toBe('What we do')
     expect(m.alternates?.canonical).toBe('https://homeupgrades.thegenixgroup.com/services')
-    expect(m.openGraph).toMatchObject({ url: 'https://homeupgrades.thegenixgroup.com/services', siteName: 'Genix Home Upgrades' })
+    expect(m.openGraph).toMatchObject({ url: 'https://homeupgrades.thegenixgroup.com/services', siteName: 'Genix Home Upgrade' })
   })
 })
 
@@ -39,20 +39,20 @@ describe('sitemapXml / robotsTxt', () => {
     expect(sitemapXml('hub', root)).toContain('/contact</loc>')
     expect(sitemapXml('multimedia', root)).not.toContain('/contact')
   })
-  it('lists /work on the Home Upgrades sitemap only', () => {
+  it('lists /work on the Home Upgrade sitemap only', () => {
     expect(sitemapXml('homeupgrades', root)).toContain('/work</loc>')
     expect(sitemapXml('logistics', root)).not.toContain('/work</loc>')
     expect(sitemapXml('hub', root)).not.toContain('/work</loc>')
     expect(sitemapXml('multimedia', root)).not.toContain('/work</loc>')
   })
 
-  it('lists /services on the Logistics and Home Upgrades sitemaps only', () => {
+  it('lists /services on the Logistics and Home Upgrade sitemaps only', () => {
     expect(sitemapXml('logistics', root)).toContain('/services</loc>')
     expect(sitemapXml('homeupgrades', root)).toContain('/services</loc>')
     expect(sitemapXml('hub', root)).not.toContain('/services')
     expect(sitemapXml('multimedia', root)).not.toContain('/services')
   })
-  it('lists the four Home Upgrades service pages on its sitemap only', () => {
+  it('lists the four Home Upgrade service pages on its sitemap only', () => {
     const hu = sitemapXml('homeupgrades', root)
     for (const slug of ['accent-walls', 'outdoor', 'handyman', 'reception']) {
       expect(hu).toContain('/services/' + slug + '</loc>')
@@ -76,7 +76,7 @@ describe('siteJsonLd', () => {
   it('describes the hub as the parent of the three divisions', () => {
     const ld = siteJsonLd('hub', toSiteData('hub', null), root)
     expect(ld).toMatchObject({ '@type': 'Organization', name: 'The Genix Group', url: 'https://thegenixgroup.com/' })
-    expect((ld.subOrganization as { name: string }[]).map((o) => o.name)).toEqual(['Genix Logistics', 'Genix Home Upgrades', 'Genix Multimedia'])
+    expect((ld.subOrganization as { name: string }[]).map((o) => o.name)).toEqual(['Genix Logistics', 'Genix Home Upgrade', 'Genix Multimedia'])
   })
   it('says on the hub which division to ask for which service', () => {
     const ld = siteJsonLd('hub', toSiteData('hub', null), root)

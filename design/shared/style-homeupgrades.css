@@ -1,9 +1,9 @@
-/* Home Upgrades style layer — "sunlit architectural model".
+/* Home Upgrade style layer — "sunlit architectural model".
    Adapted from a style reference (parchment paper, light airy headlines,
    12px radii, soft shadows, generous space), blended with the Genix brand:
    navy + gold stay the brand colours; a sky-blue accent is used only for
    links and small interactive details.
-   Load after shared/genix.css, on Home Upgrades pages only. Every rule is
+   Load after shared/genix.css, on Home Upgrade pages only. Every rule is
    scoped to [data-division="homeupgrades"] so it outranks page-level rules. */
 
 [data-division="homeupgrades"] {

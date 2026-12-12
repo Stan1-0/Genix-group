@@ -7,7 +7,7 @@ test('hub /about: headings, three businesses, find-us facts, metadata', async ({
   await expect(page.locator('h1')).toHaveText('One group. Three crews. One standard of work.')
   await expect(page.locator('main h2')).toHaveText(['Three businesses, one standard', 'Find us'])
   await expect(page.locator('.about-biz')).toHaveCount(3)
-  await expect(page.locator('.about-biz h3 a')).toHaveText(['Genix Logistics', 'Genix Home Upgrades', 'Genix Multimedia'])
+  await expect(page.locator('.about-biz h3 a')).toHaveText(['Genix Logistics', 'Genix Home Upgrade', 'Genix Multimedia'])
   const hrefs = await page.$$eval('.about-biz h3 a', (as) => as.map((a) => (a as HTMLAnchorElement).href))
   expect(hrefs[0]).toMatch(/^http:\/\/logistics\.localhost:3000\/?$/)
   expect(hrefs[1]).toMatch(/^http:\/\/homeupgrades\.localhost:3000\/?$/)

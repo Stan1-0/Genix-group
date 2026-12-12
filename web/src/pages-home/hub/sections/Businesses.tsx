@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { siteOrigin } from '@/sites/config'
 
 /* The three division panels. Panel inset / video playback attach in Task 11. Real recent-work cards carry a
-   full-card .case-open button that opens the project viewer (as on the Home Upgrades site); placeholders don't. Service chips link to the division's
+   full-card .case-open button that opens the project viewer (as on the Home Upgrade site); placeholders don't. Service chips link to the division's
    own service page, so the hub points search engines at the site that does each job. */
 export function Businesses() {
   const logistics = siteOrigin('logistics')
@@ -72,7 +72,7 @@ export function Businesses() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="tall" src="/brand/genix-home-upgrades-logo.svg" alt="Genix Home Upgrade logo" width={976} height={722} />
             </div>
-            <h3 id="h-make">Genix Home Upgrades</h3>
+            <h3 id="h-make">Genix Home Upgrade</h3>
             <p className="lead">From Blueprint to Beautiful.</p>
             <p className="body">
               Accent walls, TV units, outdoor builds and handyman jobs for homes and commercial buildings, from the
@@ -131,7 +131,7 @@ export function Businesses() {
                   loop
                   playsInline
                   preload="none"
-                  aria-label="Genix Home Upgrades crew building a custom TV wall, from framing to the finished, backlit unit"
+                  aria-label="Genix Home Upgrade crew building a custom TV wall, from framing to the finished, backlit unit"
                 ></video>
               </div>
               <figcaption>

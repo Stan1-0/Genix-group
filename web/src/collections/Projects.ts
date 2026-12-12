@@ -27,7 +27,7 @@ export const rasterOnly = (required: boolean) => async (value: unknown, { req }:
   return true
 }
 
-/** Home Upgrades projects: the /work page and the home "Recent work" (featured). */
+/** Home Upgrade projects: the /work page and the home "Recent work" (featured). */
 export const Projects: CollectionConfig = {
   slug: 'projects',
   admin: { useAsTitle: 'title', group: 'Content', defaultColumns: ['title', 'category', 'featured', 'published', 'order'] },

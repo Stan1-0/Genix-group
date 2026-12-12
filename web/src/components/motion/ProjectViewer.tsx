@@ -7,7 +7,7 @@ gsap.registerPlugin(Flip)
 
 /** Recent-work project viewer (design/homeupgrades-home.html). Native <dialog> (Esc and focus handling for free).
     With Flip the photo grows out of its card; with reduced motion it simply opens.
-    `selector` picks the openers (Home Upgrades: the .work-card buttons; hub: the .case-open buttons laid over each
+    `selector` picks the openers (Home Upgrade: the .work-card buttons; hub: the .case-open buttons laid over each
     recent-work figure). The thumbnail is the opener's own <img>/<video>, else the one in its [data-viewer-scope]. */
 export function ProjectViewer({ selector = '.work-card' }: { selector?: string } = {}) {
   useEnhance((signal) => {

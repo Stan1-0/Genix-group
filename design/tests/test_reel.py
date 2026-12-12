@@ -53,19 +53,19 @@ with sync_playwright() as p:
     # 4.2s, so checking after "network idle + 2.5s" raced the first advance.
     rp = c.new_page(); rp.goto(URL, wait_until="load")
     r = rp.evaluate(REEL)
-    check("[desktop] opens on real Home Upgrades work", r["names"][r["on"]] == "Home Upgrades", r["names"][r["on"]])
+    check("[desktop] opens on real Home Upgrade work", r["names"][r["on"]] == "Home Upgrade", r["names"][r["on"]])
     try:
         rp.wait_for_function("(() => { const v = document.querySelector('.reel video'); return !v.paused && v.classList.contains('playing'); })()", timeout=3000)
         playing = True
     except Exception:
         playing = False
-    check("[desktop] Home Upgrades video playing", playing)
+    check("[desktop] Home Upgrade video playing", playing)
     rp.locator(".now-dots button").nth(2).click(); rp.wait_for_timeout(100)
     early = rp.evaluate(REEL)
     rp.wait_for_timeout(1400)
     late = rp.evaluate(REEL)
     check("[desktop] dot selects the slide", late["names"][late["on"]] == "Multimedia" and late["pressed"] == ["false", "false", "true"], str(late["pressed"]))
-    check("[desktop] label waits for the picture", early["label"] == "Home Upgrades", f"100ms after click: {early['label']}")
+    check("[desktop] label waits for the picture", early["label"] == "Home Upgrade", f"100ms after click: {early['label']}")
     check("[desktop] label matches the picture once it's in", late["label"] == "Multimedia", late["label"])
     check("[desktop] only the active caption shows", sum(1 for x in late["cap"] if x > 0.05) == 1, str(late["cap"]))
     rp.close()

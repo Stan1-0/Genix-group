@@ -18,11 +18,11 @@ describe('llmsTxt', () => {
   })
   it('describes a division, its services and its sister businesses', () => {
     const txt = llmsTxt('homeupgrades', toSiteData('homeupgrades', null), root)
-    expect(txt.startsWith('# Genix Home Upgrades\n')).toBe(true)
+    expect(txt.startsWith('# Genix Home Upgrade\n')).toBe(true)
     expect(txt).toContain('part of The Genix Group (https://thegenixgroup.com/)')
     expect(txt).toContain('[Outdoor builds](https://homeupgrades.thegenixgroup.com/services/outdoor)')
     expect(txt).toContain('- [Genix Logistics](https://logistics.thegenixgroup.com/)')
-    expect(txt).not.toContain('- [Genix Home Upgrades](')
+    expect(txt).not.toContain('- [Genix Home Upgrade](')
   })
   it('leaves out a contact page the site does not have', () => {
     expect(llmsTxt('multimedia', toSiteData('multimedia', null), root)).not.toContain('multimedia.thegenixgroup.com/contact')

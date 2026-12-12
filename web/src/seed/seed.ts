@@ -19,7 +19,7 @@ const SEED: Record<SiteKey, { heroHeading: string; heroSubheading: string; seoDe
   homeupgrades: {
     heroHeading: 'From Blueprint to Beautiful.',
     heroSubheading: 'Handyman services, TV wall mounting, and thoughtful home improvements in Chula Vista.',
-    seoDescription: 'Genix Home Upgrades designs and builds accent walls, TV units and outdoor projects, and handles handyman jobs. Part of The Genix Group.',
+    seoDescription: 'Genix Home Upgrade designs and builds accent walls, TV units and outdoor projects, and handles handyman jobs. Part of The Genix Group.',
   },
   multimedia: {
     heroHeading: 'Your Story, Captured and Amplified.',

@@ -13,7 +13,7 @@ test('/work lists every project in order and opens them', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.locator('#work-cta a.btn')).toHaveAttribute('href', '/contact')
   await expect(page.locator('main#main')).toHaveCount(1)
-  expect(await page.title()).toBe('Our work | Genix Home Upgrades')
+  expect(await page.title()).toBe('Our work | Genix Home Upgrade')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', WORK)
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
 })

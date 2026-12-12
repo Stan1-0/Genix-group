@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (site !== 'hub') return {}
   return pageMetadata('hub', '/about', {
     title: 'About',
-    description: 'The Genix Group runs Genix Logistics, Genix Home Upgrades and Genix Multimedia from San Diego, serving customers across the USA.',
+    description: 'The Genix Group runs Genix Logistics, Genix Home Upgrade and Genix Multimedia from San Diego, serving customers across the USA.',
   })
 }
 

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectBasics, settled, watchPage } from './basics'
 
-/* Ported from design/tests/test_hu.py (structure, tap targets, reduced motion, no-JS) and the Home Upgrades
+/* Ported from design/tests/test_hu.py (structure, tap targets, reduced motion, no-JS) and the Home Upgrade
    parts of test_shared.py (sideways swipe). One check -> one expect. Also the slider, project viewer and process
    line interactions; the pinned quote bar is in chrome.e2e.spec.ts. */
 const URL = 'http://homeupgrades.localhost:3000/'
@@ -70,7 +70,7 @@ for (const [label, viewport, mobile] of [
     } else {
       test('title', async ({ page }) => {
         await page.goto(URL)
-        expect(await page.title()).toBe('Genix Home Upgrades | Accent Walls, TV Units, Outdoor Builds & Handyman in California')
+        expect(await page.title()).toBe('Genix Home Upgrade | Accent Walls, TV Units, Outdoor Builds & Handyman in California')
       })
 
       test('division theme', async ({ page }) => {
@@ -87,7 +87,7 @@ for (const [label, viewport, mobile] of [
       test('promise strip sits between the hero and services with four promises in order', async ({ page }) => {
         await page.goto(URL)
         const strip = page.locator('section.promises')
-        await expect(strip).toHaveAttribute('aria-label', 'Why Genix Home Upgrades')
+        await expect(strip).toHaveAttribute('aria-label', 'Why Genix Home Upgrade')
         await expect(strip.locator('li .promise-title')).toHaveText(['Care in every detail', 'No guesswork', 'For every kind of space', 'Your local project partner'])
         await expect(strip.locator('li .promise-line')).toHaveText(['Thoughtful craftsmanship', 'Clear, honest communication', 'Residential & commercial', 'Serving California'])
         const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.className.split(' ')[0] || s.id))

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const HU = 'http://homeupgrades.localhost:3000'
 
-test('/services links each Home Upgrades service to its page', async ({ page }) => {
+test('/services links each Home Upgrade service to its page', async ({ page }) => {
   await page.goto(`${HU}/services`)
   for (const slug of ['accent-walls', 'outdoor', 'handyman', 'reception']) {
     await expect(page.locator(`#${slug} a[href="/services/${slug}"]`)).toHaveCount(1)

@@ -3,12 +3,12 @@ import type { Contact, FormDef, Parsed, Row } from './types'
 /** The hub Contact form's "Which business is this about?" choices (value → label). */
 export const ABOUT = {
   logistics: 'Genix Logistics',
-  homeupgrades: 'Genix Home Upgrades',
+  homeupgrades: 'Genix Home Upgrade',
   multimedia: 'Genix Multimedia',
   unsure: 'Not sure, or more than one',
 } as const
 export type About = keyof typeof ABOUT
-const SHORT: Record<About, string> = { logistics: 'Logistics', homeupgrades: 'Home Upgrades', multimedia: 'Multimedia', unsure: 'Not sure' }
+const SHORT: Record<About, string> = { logistics: 'Logistics', homeupgrades: 'Home Upgrade', multimedia: 'Multimedia', unsure: 'Not sure' }
 export const isAbout = (v: unknown): v is About => typeof v === 'string' && Object.hasOwn(ABOUT, v)
 
 export type HubMessage = { about: About; name: string; email: string; phone: string | null; message: string }

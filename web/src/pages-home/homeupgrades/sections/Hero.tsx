@@ -12,7 +12,7 @@ export function Hero({ data }: { data: SiteData }) {
     <section className="hero" data-hero>
       <div className="wrap">
         <div className="hero-copy">
-          <p className="label">Genix Home Upgrades</p>
+          <p className="label">Genix Home Upgrade</p>
           <GoldHeading site="homeupgrades" text={data.heroHeading} className="h-display" />
           <p className="lead">{data.heroSubheading || LEAD}</p>
           <p className="body">
@@ -90,7 +90,7 @@ export function Hero({ data }: { data: SiteData }) {
             <span>
               <b>Drag to see the build.</b>
             </span>
-            <span>Backlit accent TV wall · Genix Home Upgrades</span>
+            <span>Backlit accent TV wall · Genix Home Upgrade</span>
           </figcaption>
         </figure>
         <BeforeAfter />

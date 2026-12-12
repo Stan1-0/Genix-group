@@ -18,7 +18,7 @@ describe('HubAbout', () => {
   })
   it('links each business to its own host and shows its tagline', () => {
     const out = html()
-    for (const [key, name] of [['logistics', 'Genix Logistics'], ['homeupgrades', 'Genix Home Upgrades'], ['multimedia', 'Genix Multimedia']] as const) {
+    for (const [key, name] of [['logistics', 'Genix Logistics'], ['homeupgrades', 'Genix Home Upgrade'], ['multimedia', 'Genix Multimedia']] as const) {
       expect(out).toMatch(new RegExp(`<a href="https?://${key}\\.[^"]+">${name}</a>`))
       expect(out).toContain(SITES[key].tagline)
     }

@@ -13,8 +13,8 @@ type Props = { params: Promise<{ site: string }>; searchParams: Promise<Query> }
 
 const DESCRIPTIONS = {
   logistics: "Contact Genix Logistics in San Diego for a freight, courier or move quote. Send the route and what's moving, or call us.",
-  homeupgrades: "Contact Genix Home Upgrades for accent walls, TV units, outdoor builds and handyman work in California. Send a few photos and we'll arrange a visit.",
-  hub: 'Contact The Genix Group: send a message, or go straight to Genix Logistics, Home Upgrades or Multimedia.',
+  homeupgrades: "Contact Genix Home Upgrade for accent walls, TV units, outdoor builds and handyman work in California. Send a few photos and we'll arrange a visit.",
+  hub: 'Contact The Genix Group: send a message, or go straight to Genix Logistics, Home Upgrade or Multimedia.',
 } as const
 
 export const revalidate = 3600

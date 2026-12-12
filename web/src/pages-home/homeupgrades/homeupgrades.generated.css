@@ -43,7 +43,7 @@ html[data-site="homeupgrades"] {
 /* Division themes: each division's accent comes from its own logo.
    Gold stays shared across the group. */
 html[data-site="homeupgrades"] {
-  --brand: #022248;               /* the navy in the Home Upgrades logo */
+  --brand: #022248;               /* the navy in the Home Upgrade logo */
   --brand-deep: #01152e;
   --heading: #022248;
   --brand-line: rgba(255, 255, 255, 0.14);
@@ -99,7 +99,7 @@ html[data-site="homeupgrades"] .btn {
   transition: background 0.2s, color 0.2s, filter 0.2s, transform 0.12s ease-out;
 }
 html[data-site="homeupgrades"] .btn-sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
-html[data-site="homeupgrades"] .btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrades, black on gold on the hub */
+html[data-site="homeupgrades"] .btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrade, black on gold on the hub */
 html[data-site="homeupgrades"] .btn-gold:hover { filter: brightness(1.08); }
 html[data-site="homeupgrades"] .btn-dark { background: var(--brand); color: var(--white); }
 html[data-site="homeupgrades"] .btn-dark span { color: var(--gold); }
@@ -263,12 +263,12 @@ html[data-site="homeupgrades"] .quote-bar { display: none; } /* wider screens: t
   html[data-site="homeupgrades"] .btn:active, html[data-site="homeupgrades"] .menu-btn:active { transform: none; filter: brightness(0.94); }
 }
 
-/* Home Upgrades style layer — "sunlit architectural model".
+/* Home Upgrade style layer — "sunlit architectural model".
    Adapted from a style reference (parchment paper, light airy headlines,
    12px radii, soft shadows, generous space), blended with the Genix brand:
    navy + gold stay the brand colours; a sky-blue accent is used only for
    links and small interactive details.
-   Load after shared/genix.css, on Home Upgrades pages only. Every rule is
+   Load after shared/genix.css, on Home Upgrade pages only. Every rule is
    scoped to [data-division="homeupgrades"] so it outranks page-level rules. */
 
 html[data-site="homeupgrades"] {

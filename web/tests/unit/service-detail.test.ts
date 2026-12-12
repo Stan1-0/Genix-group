@@ -5,7 +5,7 @@ import { toSiteData } from '@/sites/data-shape'
 const root = 'thegenixgroup.com'
 
 describe('service detail data', () => {
-  it('has a detail for every Logistics and Home Upgrades service', () => {
+  it('has a detail for every Logistics and Home Upgrade service', () => {
     expect(HU_SERVICE_SLUGS).toEqual(['accent-walls', 'outdoor', 'handyman', 'reception'])
     expect(serviceSlugs('logistics')).toEqual(['freight', 'moves'])
     for (const s of [...SERVICES.logistics, ...SERVICES.homeupgrades]) {
@@ -19,7 +19,7 @@ describe('service detail data', () => {
   it('gives every service a search title that names the service and where', () => {
     for (const s of [...SERVICES.logistics, ...SERVICES.homeupgrades]) {
       expect(s.seoTitle).toMatch(/San Diego|California/)
-      expect(`${s.seoTitle} | Genix Home Upgrades`.length).toBeLessThanOrEqual(80)
+      expect(`${s.seoTitle} | Genix Home Upgrade`.length).toBeLessThanOrEqual(80)
     }
   })
   it('finds services by exact slug only', () => {

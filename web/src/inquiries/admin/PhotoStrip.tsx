@@ -1,6 +1,6 @@
 import { fullUrl, photoIdsOf, photoSettings, thumbUrl } from '@/inquiries/photos'
 
-/** Admin: thumbnails for a Home Upgrades enquiry's photos; full-size links last one hour. Server component: Payload passes the document as `data`. */
+/** Admin: thumbnails for a Home Upgrade enquiry's photos; full-size links last one hour. Server component: Payload passes the document as `data`. */
 export function PhotoStrip({ data }: { data?: { details?: unknown } }) {
   const ids = photoIdsOf(data?.details) // `details` is free JSON: tolerate a missing or non-array `photos`
   const s = photoSettings(process.env)
