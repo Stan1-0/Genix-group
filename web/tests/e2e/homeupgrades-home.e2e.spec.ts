@@ -159,7 +159,11 @@ test.describe('interactions (desktop)', () => {
   test('clicking during the swing keeps your position', async ({ page }) => {
     await page.goto(URL, { waitUntil: 'commit' })
     // Wide bound: hydration on a loaded dev server can take a while; the swing itself is wall-clock.
-    await page.waitForFunction(() => +document.getElementById('baHandle')!.getAttribute('aria-valuenow')! < 45, null, { timeout: 30_000 })
+    // With waitUntil 'commit' the predicate can run before the slider is parsed, so it must allow a missing handle.
+    await page.waitForFunction(() => {
+      const h = document.getElementById('baHandle')
+      return h !== null && Number(h.getAttribute('aria-valuenow')) < 45
+    }, null, { timeout: 30_000 })
     const bx = (await page.locator('#ba').boundingBox())!
     await page.mouse.click(bx.x + bx.width * 0.85, bx.y + bx.height / 2)
     await page.waitForTimeout(2500)
