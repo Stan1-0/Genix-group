@@ -4,7 +4,7 @@ import { GoldHeading } from '../../GoldHeading'
 import type { SiteData } from '@/sites/data-shape'
 import { telHref } from './phone'
 
-const LEAD = 'Handyman services, TV wall mounting, and thoughtful home improvements in Chula Vista.'
+const LEAD = 'Accent walls, custom TV units, outdoor builds and handyman services for homes and businesses in San Diego and Chula Vista.'
 
 /* Hero: headline, lead, actions and the before/after slider (behaviour attaches in the slider enhancer). */
 export function Hero({ data }: { data: SiteData }) {
@@ -15,10 +15,7 @@ export function Hero({ data }: { data: SiteData }) {
           <p className="label">Genix Home Upgrade</p>
           <GoldHeading site="homeupgrades" text={data.heroHeading} className="h-display" />
           <p className="lead">{data.heroSubheading || LEAD}</p>
-          <p className="body">
-            Handyman services, TV wall mounting, and thoughtful home and business improvements in
-            Chula Vista.
-          </p>
+          <p className="body">We plan, protect your space, and finish on schedule.</p>
           <div className="hero-actions">
             <a className="btn btn-dark" href="#quote">
               Get a Free Quote <span aria-hidden="true">→</span>

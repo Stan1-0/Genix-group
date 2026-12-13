@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test'
 
 const BASE = 'http://homeupgrades.localhost:3000/services'
 const PAGES = {
-  'accent-walls': { title: 'Accent walls & TV units', seo: 'Accent Walls & Custom TV Units in California', project: 'accent', property: 'home' },
-  outdoor: { title: 'Outdoor builds', seo: 'Decks, Patios & Pergolas in California', project: 'outdoor', property: null },
-  handyman: { title: 'Handyman services', seo: 'Handyman & TV Wall Mounting in California', project: 'other', property: null },
-  reception: { title: 'Accent walls for reception areas', seo: 'Reception Accent Walls for Businesses in California', project: 'accent', property: 'business' },
+  'accent-walls': { title: 'Accent walls & TV units', seo: 'Accent Walls & Custom TV Units in San Diego & Chula Vista', project: 'accent', property: 'home' },
+  outdoor: { title: 'Outdoor builds', seo: 'Decks, Patios & Pergolas in San Diego & Chula Vista', project: 'outdoor', property: null },
+  handyman: { title: 'Handyman services', seo: 'Handyman & TV Wall Mounting in San Diego & Chula Vista', project: 'other', property: null },
+  reception: { title: 'Accent walls for reception areas', seo: 'Reception Accent Walls in San Diego & Chula Vista', project: 'accent', property: 'business' },
 } as const
 
 for (const [slug, p] of Object.entries(PAGES)) {

@@ -72,7 +72,7 @@ for (const [label, viewport, mobile] of [
     } else {
       test('title', async ({ page }) => {
         await page.goto(URL)
-        expect(await page.title()).toBe('Genix Home Upgrade | Accent Walls, TV Units, Outdoor Builds & Handyman in California')
+        expect(await page.title()).toBe('Genix Home Upgrade | Accent Walls, TV Units, Outdoor Builds & Handyman in San Diego & Chula Vista')
       })
 
       test('division theme', async ({ page }) => {
@@ -91,7 +91,7 @@ for (const [label, viewport, mobile] of [
         const strip = page.locator('section.promises')
         await expect(strip).toHaveAttribute('aria-label', 'Why Genix Home Upgrade')
         await expect(strip.locator('li .promise-title')).toHaveText(['Care in every detail', 'No guesswork', 'For every kind of space', 'Your local project partner'])
-        await expect(strip.locator('li .promise-line')).toHaveText(['Thoughtful craftsmanship', 'Clear, honest communication', 'Residential & commercial', 'Serving California'])
+        await expect(strip.locator('li .promise-line')).toHaveText(['Thoughtful craftsmanship', 'Clear, honest communication', 'Residential & commercial', 'Serving San Diego & Chula Vista'])
         const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.className.split(' ')[0] || s.id))
         expect(order.slice(0, 3)).toEqual(['hero', 'promises', 'services'])
       })
