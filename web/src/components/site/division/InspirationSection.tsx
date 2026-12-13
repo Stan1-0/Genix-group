@@ -41,7 +41,7 @@ export function InspirationSection({ service, photos }: { service: string; photo
             </button>
           </div>
         </div>
-        <div className="svcd-inspo-track" id="inspoTrack" role="region" aria-labelledby="inspoTitle">
+        <div className="svcd-inspo-track" id="inspoTrack" role="region" aria-label="Inspiration styles">
           {photos.map((p) => (
             <button
               key={p.id}
