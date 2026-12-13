@@ -30,7 +30,10 @@ describe('Home Upgrade copy', () => {
   it.each(TEXTS)('%s names Chula Vista only together with San Diego', (_, text) => {
     // Collapse whitespace first: prototypes wrap lines.
     const flat = text.replace(/\s+/g, ' ')
-    const lone = [...flat.matchAll(/Chula Vista/g)].filter((m) => !/San Diego (and|&|&amp;) $/.test(flat.slice(Math.max(0, m.index - 16), m.index)))
+    // Fine when San Diego comes earlier in the same sentence (the client's About text: "a San Diego home
+    // improvement company serving … owners in Chula Vista").
+    const sentence = (i: number) => flat.slice(Math.max(flat.lastIndexOf('. ', i), flat.lastIndexOf('>', i), flat.lastIndexOf("'", i), 0), i)
+    const lone = [...flat.matchAll(/Chula Vista/g)].filter((m) => !sentence(m.index).includes('San Diego'))
     expect(lone.map((m) => flat.slice(Math.max(0, m.index - 40), m.index + 11))).toEqual([])
   })
 

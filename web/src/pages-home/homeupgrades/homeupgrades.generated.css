@@ -2489,4 +2489,105 @@ html[data-site="homeupgrades"][data-site="homeupgrades"] section.contact-quote .
         }
       }
 
+      /* ---------- About page (.about-*): the client's narrative, services, where we work. No motion. ---------- */
+      html[data-site="homeupgrades"] .about-hero {
+        padding: clamp(56px, 8vw, 104px) 0 clamp(48px, 7vw, 88px);
+        background: var(--paper);
+      }
+      html[data-site="homeupgrades"] .about-hero .h-display {
+        margin: 14px 0 0;
+        max-width: 16ch;
+      }
+      html[data-site="homeupgrades"] .about-story {
+        display: grid;
+        gap: 18px;
+        max-width: 62ch;
+        margin-top: clamp(28px, 4vw, 48px);
+      }
+      html[data-site="homeupgrades"] .about-story p {
+        margin: 0;
+        font-size: clamp(17px, 1.4vw, 19px);
+        line-height: 1.6;
+      }
+      html[data-site="homeupgrades"] .about-story .lead {
+        font-weight: 600;
+        font-size: clamp(20px, 1.7vw, 23px);
+        line-height: 1.35;
+        color: var(--heading);
+      }
+      html[data-site="homeupgrades"] .about-services,
+      html[data-site="homeupgrades"] .about-where {
+        padding: clamp(56px, 8vw, 104px) 0;
+        border-top: 1px solid var(--line);
+      }
+      html[data-site="homeupgrades"] .about-services {
+        background: var(--white);
+      }
+      html[data-site="homeupgrades"] .about-where {
+        background: var(--paper);
+      }
+      html[data-site="homeupgrades"] .about-svc {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 880px;
+        margin: clamp(24px, 3vw, 40px) 0 0;
+        padding: 0;
+      }
+      html[data-site="homeupgrades"] .about-svc a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+        padding: 14px 20px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--heading);
+        text-decoration: none;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--gold);
+        transition: color 0.2s;
+      }
+      html[data-site="homeupgrades"] .about-svc a:hover {
+        color: var(--sky-text);
+      }
+      html[data-site="homeupgrades"] .about-where .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        gap: clamp(32px, 5vw, 72px);
+        align-items: start;
+      }
+      /* The contact card is placed by name on the Contact page (grid-area: card, style-homeupgrades.css); here it is
+         simply the second column. */
+      html[data-site="homeupgrades"] .about-where .contact-card {
+        grid-area: auto;
+        margin-top: 0;
+      }
+      html[data-site="homeupgrades"] .about-where-copy .body {
+        margin: 18px 0 0;
+        max-width: 40ch;
+        font-size: clamp(17px, 1.4vw, 19px);
+        line-height: 1.6;
+      }
+      html[data-site="homeupgrades"] .about-close {
+        margin: 28px 0 0;
+      }
+      html[data-site="homeupgrades"] .about-cta {
+        max-width: 100%;
+        line-height: 1.25;
+      }
+      @media (max-width: 960px) {
+        html[data-site="homeupgrades"] .about-where .wrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 640px) {
+        html[data-site="homeupgrades"] .about-svc {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
 html[data-site="homeupgrades"] { --f-display: var(--font-jakarta), system-ui, sans-serif; --f-body: var(--font-jakarta), system-ui, sans-serif; --f-mono: var(--font-jakarta), ui-monospace, monospace; }
