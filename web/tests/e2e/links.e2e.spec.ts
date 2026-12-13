@@ -8,6 +8,7 @@ const HOMES = [
   'http://localhost:3000/',
   'http://logistics.localhost:3000/',
   'http://homeupgrades.localhost:3000/',
+  'http://homeupgrades.localhost:3000/about',
   'http://multimedia.localhost:3000/',
 ]
 

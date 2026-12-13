@@ -29,9 +29,9 @@ describe('sitemapXml / robotsTxt', () => {
     expect(sitemapXml('hub', root)).toContain('/privacy</loc>')
     expect(sitemapXml('logistics', root)).not.toContain('/privacy')
   })
-  it('lists /about on the hub sitemap only', () => {
-    expect(sitemapXml('hub', root)).toContain('/about</loc>')
-    for (const k of ['logistics', 'homeupgrades', 'multimedia'] as const) expect(sitemapXml(k, root)).not.toContain('/about')
+  it('lists /about on the hub and Home Upgrade sitemaps only', () => {
+    for (const k of ['hub', 'homeupgrades'] as const) expect(sitemapXml(k, root)).toContain('/about</loc>')
+    for (const k of ['logistics', 'multimedia'] as const) expect(sitemapXml(k, root)).not.toContain('/about')
   })
   it('lists /contact on the hub and the division sitemaps that have the page, never Multimedia', () => {
     expect(sitemapXml('logistics', root)).toContain('/contact</loc>')

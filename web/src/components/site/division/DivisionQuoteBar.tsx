@@ -3,10 +3,11 @@ import { SITES, type SiteKey } from '@/sites/config'
 import type { SiteData } from '@/sites/data-shape'
 import { useEnhance } from '@/components/motion/useEnhance'
 
-/* Values verbatim from each prototype's #quoteBar. */
+/* Values from each prototype's #quoteBar. Home Upgrade: the home page's hero buttons, or the About page's hero
+   (homeupgrades-about.html); querySelector takes whichever the page has. */
 const RULES: Record<'logistics' | 'homeupgrades', { after: string; hideOver: string }> = {
   logistics: { after: '#quote-form', hideOver: '#quote, .site-footer' },
-  homeupgrades: { after: '.hero-actions', hideOver: '#quote, .site-footer' },
+  homeupgrades: { after: '.hero-actions, .about-hero', hideOver: '#quote, .site-footer' },
 }
 
 /** Phones: "Get a quote" stays one tap away once the hero action scrolls off

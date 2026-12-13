@@ -115,7 +115,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     summary: 'Custom accent walls, built-in TV units, outdoor builds and handyman services for residential and commercial properties in San Diego and Chula Vista, with a site visit, a written scope and a protected, clean jobsite.',
     knowsAbout: ['Accent walls', 'Custom TV units', 'Marble wall panels', 'Decks', 'Patios', 'Pergolas', 'Handyman services', 'TV wall mounting', 'Reception accent walls'],
     offers: ['Accent walls and TV units', 'Outdoor builds', 'Handyman services'],
-    pages: ['/', '/contact', '/services', '/services/accent-walls', '/services/outdoor', '/services/handyman', '/services/reception', '/work'],
+    pages: ['/', '/contact', '/services', '/services/accent-walls', '/services/outdoor', '/services/handyman', '/services/reception', '/work', '/about'],
     // Client description package (spec 2026-12-09): always name both markets together.
     area: { label: 'San Diego and Chula Vista', places: [{ type: 'City', name: 'San Diego' }, { type: 'City', name: 'Chula Vista' }] },
   },
