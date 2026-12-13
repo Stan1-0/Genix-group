@@ -10,7 +10,7 @@ const refresh = ({ context }: { context?: Record<string, unknown> }) => {
   if (!context?.disableRevalidate) revalidateTag('inspiration', 'max')
 }
 
-/** Inspiration photos for a Home Upgrades service page: one style each ("Fluted wood", "Marble"...). When a service
+/** Inspiration photos for a Home Upgrade service page: one style each ("Fluted wood", "Marble"...). When a service
     has none published, its page shows the built-in starter photos (src/inspiration/fallback.ts), or no section. */
 export const Inspiration: CollectionConfig = {
   slug: 'inspiration',

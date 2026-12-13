@@ -1,7 +1,7 @@
 import { SITES, siteOrigin, type SiteKey } from '@/sites/config'
 import { SiteMenu } from '@/components/motion/SiteMenu'
 
-/** Prototype header for Logistics and Home Upgrades (design/logistics-home.html). */
+/** Prototype header for Logistics and Home Upgrade (design/logistics-home.html). */
 export function DivisionHeader({ site }: { site: SiteKey }) {
   const cfg = SITES[site]
   const logo = cfg.logo!

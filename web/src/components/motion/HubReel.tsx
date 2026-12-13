@@ -2,7 +2,7 @@
 import { prefersReducedMotion } from './gsap'
 import { useEnhance } from './useEnhance'
 
-/** Hero reel (design/hub-home.html): Logistics, Home Upgrades, Multimedia. Auto-advances only
+/** Hero reel (design/hub-home.html): Logistics, Home Upgrade, Multimedia. Auto-advances only
     when motion is allowed and the reel is on screen; the dots always work. */
 export function HubReel() {
   useEnhance((signal) => {

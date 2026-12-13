@@ -9,7 +9,7 @@ import { InspirationSection } from './InspirationSection'
 import type { InspirationPhoto } from '@/inspiration/types'
 import { SIZES } from './ServicesPage'
 
-/* One Home Upgrades service (design/homeupgrades-service.html): hero, benefit cards, the process, FAQs beside the
+/* One Home Upgrade service (design/homeupgrades-service.html): hero, benefit cards, the process, FAQs beside the
    real quote form (this service pre-selected), the other services and a closing band. The copy is the service's
    `detail` in sites/services.ts. No motion: this page has no MotionRoot. Photos render as the services page does. */
 const DEFAULT_SIZE = { width: 900, height: 600 }

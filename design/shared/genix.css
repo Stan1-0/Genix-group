@@ -42,7 +42,7 @@
 /* Division themes: each division's accent comes from its own logo.
    Gold stays shared across the group. */
 [data-division="homeupgrades"] {
-  --brand: #022248;               /* the navy in the Home Upgrades logo */
+  --brand: #022248;               /* the navy in the Home Upgrade logo */
   --brand-deep: #01152e;
   --heading: #022248;
   --brand-line: rgba(255, 255, 255, 0.14);
@@ -109,7 +109,7 @@ a { color: inherit; }
   transition: background 0.2s, color 0.2s, filter 0.2s, transform 0.12s ease-out;
 }
 .btn-sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
-.btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrades, black on gold on the hub */
+.btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrade, black on gold on the hub */
 .btn-gold:hover { filter: brightness(1.08); }
 .btn-dark { background: var(--brand); color: var(--white); }
 .btn-dark span { color: var(--gold); }

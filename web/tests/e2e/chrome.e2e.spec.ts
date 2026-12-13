@@ -20,14 +20,14 @@ test('multimedia has a text wordmark until its logo exists', async ({ page }) =>
 test('footer links to the sister divisions and shows the group email', async ({ page }) => {
   await page.goto(LOGISTICS + '/')
   const footer = page.locator('footer')
-  await expect(footer.getByRole('link', { name: 'Home Upgrades' })).toHaveAttribute('href', 'http://homeupgrades.localhost:3000')
+  await expect(footer.getByRole('link', { name: 'Home Upgrade' })).toHaveAttribute('href', 'http://homeupgrades.localhost:3000')
   await expect(footer.getByRole('link', { name: 'Multimedia' })).toHaveAttribute('href', 'http://multimedia.localhost:3000')
   await expect(footer.getByRole('link', { name: 'hello@thegenixgroup.com' })).toHaveAttribute('href', 'mailto:hello@thegenixgroup.com')
 })
 
 test('hub footer lists all three divisions', async ({ page }) => {
   await page.goto(HUB + '/')
-  await expect(page.locator('footer').getByRole('link', { name: /Genix (Logistics|Home Upgrades|Multimedia)/ })).toHaveCount(3)
+  await expect(page.locator('footer').getByRole('link', { name: /Genix (Logistics|Home Upgrade|Multimedia)/ })).toHaveCount(3)
 })
 
 test.describe('phones', () => {
@@ -60,7 +60,7 @@ test.describe('phones', () => {
   })
 })
 
-test.describe('Home Upgrades quote bar (phone)', () => {
+test.describe('Home Upgrade quote bar (phone)', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('off over the hero, on once the hero actions scroll away, off over #quote and the footer', async ({ page }) => {

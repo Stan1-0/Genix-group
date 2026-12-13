@@ -1,4 +1,4 @@
-"""Shared phone patterns (pinned quote bar, sideways swipe rows), checked on Home Upgrades."""
+"""Shared phone patterns (pinned quote bar, sideways swipe rows), checked on Home Upgrade."""
 import sys
 from harness import BASE, BAR, check, open_page, run, test
 

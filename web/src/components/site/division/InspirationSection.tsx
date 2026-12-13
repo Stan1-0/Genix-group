@@ -10,7 +10,7 @@ const chevron = (d: string) => (
   </svg>
 )
 
-/* "Inspiration" on a Home Upgrades service page: a sideways carousel, one card per style, built from the Recent-work
+/* "Inspiration" on a Home Upgrade service page: a sideways carousel, one card per style, built from the Recent-work
    cards (.work-card, so the home's card styles and the project viewer apply). Swipe or scroll the track; the
    previous/next buttons (InspirationCarousel) step one card and hide when every card already fits. Editors manage the
    photos in the admin (Content → Inspiration); with none, the page passes the starter photos, or nothing and the
@@ -41,7 +41,7 @@ export function InspirationSection({ service, photos }: { service: string; photo
             </button>
           </div>
         </div>
-        <div className="svcd-inspo-track" id="inspoTrack" role="region" aria-labelledby="inspoTitle">
+        <div className="svcd-inspo-track" id="inspoTrack" role="region" aria-label="Inspiration styles">
           {photos.map((p) => (
             <button
               key={p.id}

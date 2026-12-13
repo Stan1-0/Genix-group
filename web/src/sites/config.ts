@@ -9,6 +9,9 @@ export const DIVISION_KEYS = ['logistics', 'homeupgrades', 'multimedia'] as cons
 
 export type NavItem = { label: string; href: string }
 
+/** A schema.org place a site serves. */
+export type Place = { type: 'City' | 'State' | 'Country' | 'AdministrativeArea'; name: string }
+
 export type SiteConfig = {
   key: SiteKey
   name: string
@@ -35,6 +38,9 @@ export type SiteConfig = {
   offers: string[]
   /** Paths listed in the sitemap. Later phases add pages here as they ship. */
   pages: string[]
+  /** Where this site works, held in code (see sites/area.ts). When set it wins over the CMS areaServed:
+      `label` in copy (footer, contact card), `places` in structured data. */
+  area?: { label: string; places: readonly Place[] }
 }
 
 
@@ -46,7 +52,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     subdomain: null,
     inquiryPrefix: 'HUB',
     tagline: 'We Haul It. We Build It. We Show It.',
-    seoTitle: 'Freight, Home Upgrades & Multimedia, Based in San Diego',
+    seoTitle: 'Freight, Home Upgrade & Multimedia, Based in San Diego',
     schemaType: 'Organization',
     logo: { src: '/brand/genix-group-logo.svg', width: 1161, height: 340 },
     icons: '/icons/hub',
@@ -89,12 +95,12 @@ export const SITES: Record<SiteKey, SiteConfig> = {
   },
   homeupgrades: {
     key: 'homeupgrades',
-    name: 'Genix Home Upgrades',
-    shortName: 'Home Upgrades',
+    name: 'Genix Home Upgrade',
+    shortName: 'Home Upgrade',
     subdomain: 'homeupgrades',
     inquiryPrefix: 'HUP',
     tagline: 'From Blueprint to Beautiful.',
-    seoTitle: 'Accent Walls, TV Units, Outdoor Builds & Handyman in California',
+    seoTitle: 'Accent Walls, TV Units, Outdoor Builds & Handyman in San Diego & Chula Vista',
     schemaType: 'HomeAndConstructionBusiness',
     logo: { src: '/brand/genix-home-upgrades-logo.svg', width: 976, height: 722 },
     icons: '/icons/homeupgrades',
@@ -102,14 +108,17 @@ export const SITES: Record<SiteKey, SiteConfig> = {
       { label: 'Services', href: '/services' },
       { label: 'Our work', href: '/work' },
       { label: 'How we work', href: '/#process' },
+      { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
     ],
     cta: { label: 'Get a quote', href: '/#quote' },
     heroGold: 'to Beautiful.',
-    summary: 'Accent walls, TV units, outdoor builds and handyman jobs for homes and commercial buildings, from the first site visit to the final finish.',
+    summary: 'Custom accent walls, built-in TV units, outdoor builds and handyman services for residential and commercial properties in San Diego and Chula Vista, with a site visit, a written scope and a protected, clean jobsite.',
     knowsAbout: ['Accent walls', 'Custom TV units', 'Marble wall panels', 'Decks', 'Patios', 'Pergolas', 'Handyman services', 'TV wall mounting', 'Reception accent walls'],
     offers: ['Accent walls and TV units', 'Outdoor builds', 'Handyman services'],
-    pages: ['/', '/contact', '/services', '/services/accent-walls', '/services/outdoor', '/services/handyman', '/services/reception', '/work'],
+    pages: ['/', '/contact', '/services', '/services/accent-walls', '/services/outdoor', '/services/handyman', '/services/reception', '/work', '/about'],
+    // Client description package (spec 2026-12-09): always name both markets together.
+    area: { label: 'San Diego and Chula Vista', places: [{ type: 'City', name: 'San Diego' }, { type: 'City', name: 'Chula Vista' }] },
   },
   multimedia: {
     key: 'multimedia',

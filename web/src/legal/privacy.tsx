@@ -18,7 +18,7 @@ export const PRIVACY_HEADINGS = [
 
 const PROVIDERS: [name: string, does: string, gets: string][] = [
   ['Resend', 'Sends our emails, including your confirmation', 'Your contact details and everything in your request, including links to your photos'],
-  ['Cloudinary', 'Stores the photos you upload (Home Upgrades) privately', 'Your photos'],
+  ['Cloudinary', 'Stores the photos you upload (Home Upgrade) privately', 'Your photos'],
   ['Vercel', "Hosts our sites, counts visits without cookies, and checks that forms aren't filled in by bots", 'Technical details such as your IP address and browser, and the pages you open'],
   ['Neon', 'Our database, where requests are saved', 'Everything you submit in a form'],
 ]
@@ -40,7 +40,7 @@ export function PrivacyPolicy({ email, address }: { email: string; address: Post
 
       <h2>{who}</h2>
       <p>
-        The Genix Group runs three businesses: Genix Logistics (freight, courier runs and moves), Genix Home Upgrades (accent
+        The Genix Group runs three businesses: Genix Logistics (freight, courier runs and moves), Genix Home Upgrade (accent
         walls, TV units, outdoor builds and handyman work) and Genix Multimedia. In this policy, &quot;we&quot; means The
         Genix Group and those businesses. You can reach us at {mail}
         {address ? `, or by mail at ${formatAddress(address)}` : ''}.
@@ -57,7 +57,7 @@ export function PrivacyPolicy({ email, address }: { email: string; address: Post
           any notes.
         </li>
         <li>
-          <strong>Genix Home Upgrades:</strong> the kind of project, whether it&apos;s for a home or a business, when you&apos;d
+          <strong>Genix Home Upgrade:</strong> the kind of project, whether it&apos;s for a home or a business, when you&apos;d
           like to start, a rough budget if you give one, your property ZIP, your description, any links you add, the photos you
           upload, and a best time to call if you choose one.
         </li>

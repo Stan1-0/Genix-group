@@ -45,7 +45,7 @@ export function Hero({ data }: { data: SiteData }) {
               href="#div-make"
               style={{ '--c': 'var(--make)' } as React.CSSProperties}
             >
-              <i></i>Home Upgrades
+              <i></i>Home Upgrade
             </a>
             <a
               className="route-btn"
@@ -71,10 +71,10 @@ export function Hero({ data }: { data: SiteData }) {
                 Move<b>Genix Logistics</b>
               </p>
             </div>
-            <div className="slide on" data-name="Home Upgrades">
+            <div className="slide on" data-name="Home Upgrade">
               <Image
                 src="/brand/hu-project-feature-wall.jpg"
-                alt="Black accent wall with diagonal panelling and gold inlay strips, by Genix Home Upgrades"
+                alt="Black accent wall with diagonal panelling and gold inlay strips, by Genix Home Upgrade"
                 width={1289}
                 height={1600}
                 sizes="(max-width: 900px) 100vw, 50vw"
@@ -90,7 +90,7 @@ export function Hero({ data }: { data: SiteData }) {
                 aria-hidden="true"
               ></video>
               <p className="reel-cap">
-                Make<b>Genix Home Upgrades</b>
+                Make<b>Genix Home Upgrade</b>
               </p>
             </div>
             <div className="slide" data-name="Multimedia">
@@ -113,11 +113,11 @@ export function Hero({ data }: { data: SiteData }) {
               aria-label="Choose which business the reel shows"
             >
               <button aria-pressed="false" aria-label="Show Genix Logistics"></button>
-              <button aria-pressed="true" aria-label="Show Genix Home Upgrades"></button>
+              <button aria-pressed="true" aria-label="Show Genix Home Upgrade"></button>
               <button aria-pressed="false" aria-label="Show Genix Multimedia"></button>
             </div>
             <span>
-              Now showing: <b id="nowName">Home Upgrades</b>
+              Now showing: <b id="nowName">Home Upgrade</b>
             </span>
           </div>
         </figure>

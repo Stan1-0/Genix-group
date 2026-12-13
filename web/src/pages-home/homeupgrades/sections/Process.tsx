@@ -19,7 +19,7 @@ export function Process() {
         </figure>
         <div>
           <p className="label" data-reveal>
-            From “someday” to “let's do it”
+            From “someday” to “let&apos;s do it”
           </p>
           <h2 className="h-section" data-split>
             Four steps, <span className="gold">no surprises.</span>
@@ -35,7 +35,7 @@ export function Process() {
             </li>
             <li className="step" data-reveal>
               <h3>The build</h3>
-              <p>The Genix crew does the work and keeps you updated as it goes.</p>
+              <p>The Genix crew does the work, protects your floors and furniture, keeps the jobsite clean and keeps you updated as it goes.</p>
             </li>
             <li className="step" data-reveal>
               <h3>Final walkthrough</h3>

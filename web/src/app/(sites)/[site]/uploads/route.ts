@@ -4,7 +4,7 @@ import { checkBotId } from 'botid/server'
 import config from '@payload-config'
 import { grantUpload } from '@/inquiries/upload-grant'
 
-// Home Upgrades photo uploads: grants a one-time signed Cloudinary upload (the browser sends the file there directly).
+// Home Upgrade photo uploads: grants a one-time signed Cloudinary upload (the browser sends the file there directly).
 export async function POST(req: Request, { params }: { params: Promise<{ site: string }> }) {
   const { site } = await params
   let body: unknown = null

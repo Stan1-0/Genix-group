@@ -13,7 +13,7 @@ const input = (photoIds: string[] = []) => ({ site: 'homeupgrades' as const, raw
 beforeAll(async () => { payload = await getPayload({ config: await config }) })
 beforeEach(async () => { for (const c of ['inquiries', 'inquiry-counters', 'rate-hits'] as const) await payload.delete({ collection: c, where: { id: { exists: true } } }) })
 
-describe('Home Upgrades enquiries', () => {
+describe('Home Upgrade enquiries', () => {
   it('saves with GX-HUP numbering, details and verified photos', async () => {
     const r = await processQuote(input([pid('a'), pid('a'), pid('b')]), deps(async (ids) => [...new Set(ids)].slice(0, 1)))
     expect(r).toMatchObject({ ok: true, reference: 'GX-HUP-000001' })
@@ -34,7 +34,7 @@ describe('Home Upgrades enquiries', () => {
     const settings = { cloudName: 'demo-cloud', apiKey: '1', apiSecret: 'test-secret-not-real' }
     await deliverInquiry(payload, r.inquiryId, async (m) => { sent.push(m) }, { env: {}, phone: null, adminOrigin: 'https://thegenixgroup.com', retryDelayMs: 0, photos: { settings, nowSec: 1_791_000_000 } })
     const [team, customer] = sent
-    expect(team.subject).toBe('[Home Upgrades] Quote · Accent wall & TV unit · 92101 · GX-HUP-000001')
+    expect(team.subject).toBe('[Home Upgrade] Quote · Accent wall & TV unit · 92101 · GX-HUP-000001')
     expect(team.html).toContain('https://pin.it/abc')
     expect(team.html).toContain('Photos (1)')
     expect(customer.text).toContain('Forgot a photo? Just reply to this email with it.')

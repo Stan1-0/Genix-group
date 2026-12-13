@@ -51,3 +51,12 @@ test('hub service chips link to the division that does the job', async ({ page }
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')
   expect(ld.subOrganization[0].knowsAbout).toContain('Home moves')
 })
+
+test('Home Upgrade structured data serves San Diego and Chula Vista', async ({ page }) => {
+  await page.goto('http://homeupgrades.localhost:3000/')
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')
+  expect(ld.areaServed).toEqual([
+    { '@type': 'City', name: 'San Diego' },
+    { '@type': 'City', name: 'Chula Vista' },
+  ])
+})

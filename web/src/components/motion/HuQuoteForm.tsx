@@ -30,7 +30,7 @@ function timeoutSignal(ms: number): AbortSignal {
   return c.signal
 }
 
-/** Home Upgrades quote form from design/js/hu-quote-form.js: tap-to-pick pills, two steps,
+/** Home Upgrade quote form from design/js/hu-quote-form.js: tap-to-pick pills, two steps,
     inline validation and photos. Each photo uploads straight to Cloudinary through a one-time
     grant from POST /uploads; a finished upload adds a hidden `photos` input (its public id) to
     its tile, so removing the tile removes it from the request. Send waits for uploads still in

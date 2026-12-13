@@ -26,7 +26,7 @@ Other known issues (inherited from the approved prototypes, left as designed):
 
 ## Contact pages
 
-`/contact` on Logistics and Home Upgrades reuses each home page's quote form through `src/components/forms/*`. Change a form there once and both pages update. The hub has its own Contact page (see "Hub Contact form"); Multimedia has none yet (`/contact` is a 404 there).
+`/contact` on Logistics and Home Upgrade reuses each home page's quote form through `src/components/forms/*`. Change a form there once and both pages update. The hub has its own Contact page (see "Hub Contact form"); Multimedia has none yet (`/contact` is a 404 there).
 
 ## Deploy (Vercel)
 The repo is ready to import as one Vercel project serving all four domains.
@@ -92,8 +92,8 @@ On production the quote form says it can't take requests online yet until `RESEN
 `CRON_SECRET` is needed for the daily retry; without it, failed emails only go out when someone presses "Send email again" in /admin.
 Vercel BotID needs no dashboard setup: it works once the site is deployed on Vercel, and local dev always passes the check.
 
-### Home Upgrades photos (Cloudinary)
-The Home Upgrades quote form lets visitors attach up to 5 photos. They are stored on Cloudinary.
+### Home Upgrade photos (Cloudinary)
+The Home Upgrade quote form lets visitors attach up to 5 photos. They are stored on Cloudinary.
 1. Create a free account at cloudinary.com.
 2. Vercel → Settings → Environment Variables, **Production only**: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. When adding each one, **untick Preview and Development** so only Production is ticked. Redeploy.
 
@@ -109,13 +109,13 @@ Uploads are private (`authenticated`). Thumbnails in emails and /admin are signe
 The group's privacy policy is `web/src/legal/privacy.tsx`, served at `thegenixgroup.com/privacy` (division sites redirect there; the quote forms and every footer link to it). When a new service provider handles visitors' data, a new kind of data is collected, or a new business gets a form, update the text and `PRIVACY_UPDATED` in that file. The hub's mailing address appears on the page only when street, city, state and ZIP are all filled in under Admin → Sites → hub.
 
 ### About page
-The group's About page is `web/src/pages-home/hub/About.tsx`, served at `thegenixgroup.com/about`. It reuses names, taglines and origins from `SITES`, and promise wording from the Logistics and Home Upgrades pages. Update the text there when a promise or business changes. Division and Multimedia About pages don't exist yet (`/about` is a 404 there). The mailing address shows only when street, city, state and ZIP are all set under Admin → Sites → hub.
+The group's About page is `web/src/pages-home/hub/About.tsx`, served at `thegenixgroup.com/about`. It reuses names, taglines and origins from `SITES`, and promise wording from the Logistics and Home Upgrade pages. Update the text there when a promise or business changes. Genix Home Upgrade has its own About page, `web/src/pages-home/homeupgrades/About.tsx` (prototype `design/homeupgrades-about.html`), served at `homeupgrades.thegenixgroup.com/about`: the client's narrative verbatim from their description package, so change the wording only with the client. Logistics and Multimedia have no About page yet (`/about` is a 404 there). The mailing address shows only when street, city, state and ZIP are all set under Admin → Sites → hub.
 
 ### Hub Contact form
 
 `thegenixgroup.com/contact` takes a short message through the same pipeline as the quote forms. Its definition is `web/src/inquiries/forms/hub.ts` (fields, messages, email rows); inquiries are saved with division `hub`, type `contact` and a `GX-HUB-` reference. Any new page that hosts a form must be added to `BOTID_PROTECT` in `web/src/inquiries/bot-check.ts`.
 
-### Our work (Home Upgrades projects)
+### Our work (Home Upgrade projects)
 
 `homeupgrades.thegenixgroup.com/work` and the home "Recent work" section read the Projects collection. To add a project: Admin → Content → Projects → Create new. A cover photo is required; add up to 8 more photos and, optionally, an MP4 video (uploads go straight to Blob, so large files are fine). Tick "Show on the home page" to feature it (the home shows up to three). Lower Order shows first. Untick Published to hide a project. Changes appear within seconds.
 
@@ -133,8 +133,8 @@ Copy `DATABASE_URL` from Vercel → Settings → Environment Variables (Producti
 Deleting a photo or video in Media that a project still uses fails; remove it from the project first.
 ### Services pages
 
-`/services` on Logistics and Home Upgrades is built from `web/src/sites/services.ts` (copy taken from the home pages; no claims the sites don't already make). Each "Get a quote" button opens `/contact` with the service pre-selected (`?kind=` / `?project=` / `?property=`, allow-listed in `web/src/inquiries/forms/preselect.ts`). Change a service there and both the page and its structured data update.
+`/services` on Logistics and Home Upgrade is built from `web/src/sites/services.ts` (copy taken from the home pages; no claims the sites don't already make). Each "Get a quote" button opens `/contact` with the service pre-selected (`?kind=` / `?project=` / `?property=`, allow-listed in `web/src/inquiries/forms/preselect.ts`). Change a service there and both the page and its structured data update.
 
-### Home Upgrades service pages
+### Home Upgrade service pages
 
-`/services/accent-walls`, `/services/outdoor`, `/services/handyman` and `/services/reception` on Home Upgrades are built from the `detail` block on each Home Upgrades item in `web/src/sites/services.ts` (copy approved by the owner; add no new claims). Each page has the Home Upgrades quote form with that service pre-selected. `/services/*` must stay in `BOTID_PROTECT` in `web/src/inquiries/bot-check.ts`, or production drops JavaScript submissions from these pages.
+`/services/accent-walls`, `/services/outdoor`, `/services/handyman` and `/services/reception` on Home Upgrade are built from the `detail` block on each Home Upgrade item in `web/src/sites/services.ts` (copy approved by the owner; add no new claims). Each page has the Home Upgrade quote form with that service pre-selected. `/services/*` must stay in `BOTID_PROTECT` in `web/src/inquiries/bot-check.ts`, or production drops JavaScript submissions from these pages.

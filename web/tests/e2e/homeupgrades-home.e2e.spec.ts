@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectBasics, settled, watchPage } from './basics'
 
-/* Ported from design/tests/test_hu.py (structure, tap targets, reduced motion, no-JS) and the Home Upgrades
+/* Ported from design/tests/test_hu.py (structure, tap targets, reduced motion, no-JS) and the Home Upgrade
    parts of test_shared.py (sideways swipe). One check -> one expect. Also the slider, project viewer and process
    line interactions; the pinned quote bar is in chrome.e2e.spec.ts. */
 const URL = 'http://homeupgrades.localhost:3000/'
@@ -24,9 +24,11 @@ for (const [label, viewport, mobile] of [
 
     test('placeholders are visibly marked', async ({ page }) => {
       await page.goto(URL)
-      // Three placeholders when no phone is set ([service area] + two Call buttons); with a phone the Call ones are real.
+      // Two placeholders when no phone is set (the two Call buttons); with a phone they are real. The footer's
+      // service area comes from the registry (sites/area.ts), so it is never a placeholder.
       const hasPhone = (await page.locator('a[href^="tel:"]:not([href="tel:+10000000000"])').count()) > 0
-      expect(await page.locator('.ph').count()).toBeGreaterThanOrEqual(hasPhone ? 1 : 3)
+      expect(await page.locator('.ph').count()).toBeGreaterThanOrEqual(hasPhone ? 0 : 2)
+      await expect(page.locator('footer')).toContainText('Serving San Diego and Chula Vista')
     })
 
     if (mobile) {
@@ -70,7 +72,7 @@ for (const [label, viewport, mobile] of [
     } else {
       test('title', async ({ page }) => {
         await page.goto(URL)
-        expect(await page.title()).toBe('Genix Home Upgrades | Accent Walls, TV Units, Outdoor Builds & Handyman in California')
+        expect(await page.title()).toBe('Genix Home Upgrade | Accent Walls, TV Units, Outdoor Builds & Handyman in San Diego & Chula Vista')
       })
 
       test('division theme', async ({ page }) => {
@@ -87,9 +89,9 @@ for (const [label, viewport, mobile] of [
       test('promise strip sits between the hero and services with four promises in order', async ({ page }) => {
         await page.goto(URL)
         const strip = page.locator('section.promises')
-        await expect(strip).toHaveAttribute('aria-label', 'Why Genix Home Upgrades')
+        await expect(strip).toHaveAttribute('aria-label', 'Why Genix Home Upgrade')
         await expect(strip.locator('li .promise-title')).toHaveText(['Care in every detail', 'No guesswork', 'For every kind of space', 'Your local project partner'])
-        await expect(strip.locator('li .promise-line')).toHaveText(['Thoughtful craftsmanship', 'Clear, honest communication', 'Residential & commercial', 'Serving California'])
+        await expect(strip.locator('li .promise-line')).toHaveText(['Thoughtful craftsmanship', 'Clear, honest communication', 'Residential & commercial', 'Serving San Diego & Chula Vista'])
         const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.className.split(' ')[0] || s.id))
         expect(order.slice(0, 3)).toEqual(['hero', 'promises', 'services'])
       })
@@ -157,7 +159,11 @@ test.describe('interactions (desktop)', () => {
   test('clicking during the swing keeps your position', async ({ page }) => {
     await page.goto(URL, { waitUntil: 'commit' })
     // Wide bound: hydration on a loaded dev server can take a while; the swing itself is wall-clock.
-    await page.waitForFunction(() => +document.getElementById('baHandle')!.getAttribute('aria-valuenow')! < 45, null, { timeout: 30_000 })
+    // With waitUntil 'commit' the predicate can run before the slider is parsed, so it must allow a missing handle.
+    await page.waitForFunction(() => {
+      const h = document.getElementById('baHandle')
+      return h !== null && Number(h.getAttribute('aria-valuenow')) < 45
+    }, null, { timeout: 30_000 })
     const bx = (await page.locator('#ba').boundingBox())!
     await page.mouse.click(bx.x + bx.width * 0.85, bx.y + bx.height / 2)
     await page.waitForTimeout(2500)

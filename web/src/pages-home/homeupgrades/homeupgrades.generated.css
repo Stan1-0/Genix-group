@@ -43,7 +43,7 @@ html[data-site="homeupgrades"] {
 /* Division themes: each division's accent comes from its own logo.
    Gold stays shared across the group. */
 html[data-site="homeupgrades"] {
-  --brand: #022248;               /* the navy in the Home Upgrades logo */
+  --brand: #022248;               /* the navy in the Home Upgrade logo */
   --brand-deep: #01152e;
   --heading: #022248;
   --brand-line: rgba(255, 255, 255, 0.14);
@@ -99,7 +99,7 @@ html[data-site="homeupgrades"] .btn {
   transition: background 0.2s, color 0.2s, filter 0.2s, transform 0.12s ease-out;
 }
 html[data-site="homeupgrades"] .btn-sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
-html[data-site="homeupgrades"] .btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrades, black on gold on the hub */
+html[data-site="homeupgrades"] .btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrade, black on gold on the hub */
 html[data-site="homeupgrades"] .btn-gold:hover { filter: brightness(1.08); }
 html[data-site="homeupgrades"] .btn-dark { background: var(--brand); color: var(--white); }
 html[data-site="homeupgrades"] .btn-dark span { color: var(--gold); }
@@ -263,12 +263,12 @@ html[data-site="homeupgrades"] .quote-bar { display: none; } /* wider screens: t
   html[data-site="homeupgrades"] .btn:active, html[data-site="homeupgrades"] .menu-btn:active { transform: none; filter: brightness(0.94); }
 }
 
-/* Home Upgrades style layer — "sunlit architectural model".
+/* Home Upgrade style layer — "sunlit architectural model".
    Adapted from a style reference (parchment paper, light airy headlines,
    12px radii, soft shadows, generous space), blended with the Genix brand:
    navy + gold stay the brand colours; a sky-blue accent is used only for
    links and small interactive details.
-   Load after shared/genix.css, on Home Upgrades pages only. Every rule is
+   Load after shared/genix.css, on Home Upgrade pages only. Every rule is
    scoped to [data-division="homeupgrades"] so it outranks page-level rules. */
 
 html[data-site="homeupgrades"] {
@@ -339,6 +339,11 @@ html[data-site="homeupgrades"][data-site="homeupgrades"] .svc .more { color: var
 html[data-site="homeupgrades"][data-site="homeupgrades"] .svc .more:hover { color: #005a9e; }
 html[data-site="homeupgrades"][data-site="homeupgrades"] .parent-link:hover,
 html[data-site="homeupgrades"][data-site="homeupgrades"] .nav a:hover { color: var(--sky-text); }
+/* Five nav links (About added): keep each label on one line down to the 961px desktop breakpoint. */
+html[data-site="homeupgrades"][data-site="homeupgrades"] .nav a { white-space: nowrap; }
+@media (min-width: 961px) and (max-width: 1080px) {
+  html[data-site="homeupgrades"][data-site="homeupgrades"] .nav { gap: 22px; }
+}
 html[data-site="homeupgrades"][data-site="homeupgrades"] .ba-knob { background: var(--sky); color: #fff; box-shadow: var(--shadow-hover), 0 0 0 4px rgba(0, 150, 247, 0.18); }
 html[data-site="homeupgrades"][data-site="homeupgrades"] .ba-handle:focus-visible .ba-knob { outline-color: #fff; }
 html[data-site="homeupgrades"][data-site="homeupgrades"] .ba-tag-after { background: var(--sky); color: #fff; }
@@ -2486,6 +2491,107 @@ html[data-site="homeupgrades"][data-site="homeupgrades"] section.contact-quote .
         }
         html[data-site="homeupgrades"] .work-card:hover img {
           transform: none;
+        }
+      }
+
+      /* ---------- About page (.about-*): the client's narrative, services, where we work. No motion. ---------- */
+      html[data-site="homeupgrades"] .about-hero {
+        padding: clamp(56px, 8vw, 104px) 0 clamp(48px, 7vw, 88px);
+        background: var(--paper);
+      }
+      html[data-site="homeupgrades"] .about-hero .h-display {
+        margin: 14px 0 0;
+        max-width: 16ch;
+      }
+      html[data-site="homeupgrades"] .about-story {
+        display: grid;
+        gap: 18px;
+        max-width: 62ch;
+        margin-top: clamp(28px, 4vw, 48px);
+      }
+      html[data-site="homeupgrades"] .about-story p {
+        margin: 0;
+        font-size: clamp(17px, 1.4vw, 19px);
+        line-height: 1.6;
+      }
+      html[data-site="homeupgrades"] .about-story .lead {
+        font-weight: 600;
+        font-size: clamp(20px, 1.7vw, 23px);
+        line-height: 1.35;
+        color: var(--heading);
+      }
+      html[data-site="homeupgrades"] .about-services,
+      html[data-site="homeupgrades"] .about-where {
+        padding: clamp(56px, 8vw, 104px) 0;
+        border-top: 1px solid var(--line);
+      }
+      html[data-site="homeupgrades"] .about-services {
+        background: var(--white);
+      }
+      html[data-site="homeupgrades"] .about-where {
+        background: var(--paper);
+      }
+      html[data-site="homeupgrades"] .about-svc {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 880px;
+        margin: clamp(24px, 3vw, 40px) 0 0;
+        padding: 0;
+      }
+      html[data-site="homeupgrades"] .about-svc a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+        padding: 14px 20px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--heading);
+        text-decoration: none;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--gold);
+        transition: color 0.2s;
+      }
+      html[data-site="homeupgrades"] .about-svc a:hover {
+        color: var(--sky-text);
+      }
+      html[data-site="homeupgrades"] .about-where .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        gap: clamp(32px, 5vw, 72px);
+        align-items: start;
+      }
+      /* The contact card is placed by name on the Contact page (grid-area: card, style-homeupgrades.css); here it is
+         simply the second column. */
+      html[data-site="homeupgrades"] .about-where .contact-card {
+        grid-area: auto;
+        margin-top: 0;
+      }
+      html[data-site="homeupgrades"] .about-where-copy .body {
+        margin: 18px 0 0;
+        max-width: 40ch;
+        font-size: clamp(17px, 1.4vw, 19px);
+        line-height: 1.6;
+      }
+      html[data-site="homeupgrades"] .about-close {
+        margin: 28px 0 0;
+      }
+      html[data-site="homeupgrades"] .about-cta {
+        max-width: 100%;
+        line-height: 1.25;
+      }
+      @media (max-width: 960px) {
+        html[data-site="homeupgrades"] .about-where .wrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 640px) {
+        html[data-site="homeupgrades"] .about-svc {
+          grid-template-columns: minmax(0, 1fr);
         }
       }
 

@@ -22,7 +22,7 @@ test('the Logistics form line links the policy and no longer shows the email', a
   await expect(note).not.toContainText('hello@thegenixgroup.com')
 })
 
-test('the Home Upgrades form line links the policy', async ({ page }) => {
+test('the Home Upgrade form line links the policy', async ({ page }) => {
   await page.goto('http://homeupgrades.localhost:3000/')
   const note = page.locator('#hu-quote-form .privacy')
   await expect(note).toContainText('We use your details and photos only to reply to this request.')

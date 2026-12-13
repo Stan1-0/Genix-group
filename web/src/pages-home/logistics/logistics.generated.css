@@ -103,7 +103,7 @@ html[data-site="logistics"] .btn {
   transition: background 0.2s, color 0.2s, filter 0.2s, transform 0.12s ease-out;
 }
 html[data-site="logistics"] .btn-sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
-html[data-site="logistics"] .btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrades, black on gold on the hub */
+html[data-site="logistics"] .btn-gold { background: var(--gold); color: var(--heading); } /* navy on gold on Home Upgrade, black on gold on the hub */
 html[data-site="logistics"] .btn-gold:hover { filter: brightness(1.08); }
 html[data-site="logistics"] .btn-dark { background: var(--brand); color: var(--white); }
 html[data-site="logistics"] .btn-dark span { color: var(--gold); }

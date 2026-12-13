@@ -21,7 +21,7 @@ export function Quote({ data }: { data: SiteData }) {
             visit and send a written quote.
           </p>
           <HuQuoteFormBlock data={data} />
-          <p className="quote-note">Serving California.</p>
+          <p className="quote-note">Serving San Diego and Chula Vista.</p>
         </div>
       </div>
     </section>

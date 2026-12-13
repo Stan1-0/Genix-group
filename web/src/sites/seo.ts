@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { DIVISION_KEYS, SITES, siteOrigin, type SiteKey } from './config'
+import { areaServedLd } from './area'
 import type { SiteData } from './data-shape'
 import { jobPath, openJobs } from './jobs'
 
@@ -67,7 +68,7 @@ export function siteJsonLd(site: SiteKey, data: SiteData, root?: string): Record
     ...base,
     description: cfg.summary,
     ...(cfg.knowsAbout.length ? { knowsAbout: cfg.knowsAbout } : {}),
-    ...(data.areaServed ? { areaServed: { '@type': data.areaServed.type, name: data.areaServed.name } } : {}),
+    ...areaServedLd(site, data),
     ...(cfg.offers.length ? { makesOffer: cfg.offers.map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })) } : {}),
     parentOrganization: { '@type': 'Organization', name: SITES.hub.name, url: `${siteOrigin('hub', root)}/` },
   }

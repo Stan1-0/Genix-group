@@ -1,9 +1,9 @@
-/* Home Upgrades style layer — "sunlit architectural model".
+/* Home Upgrade style layer — "sunlit architectural model".
    Adapted from a style reference (parchment paper, light airy headlines,
    12px radii, soft shadows, generous space), blended with the Genix brand:
    navy + gold stay the brand colours; a sky-blue accent is used only for
    links and small interactive details.
-   Load after shared/genix.css, on Home Upgrades pages only. Every rule is
+   Load after shared/genix.css, on Home Upgrade pages only. Every rule is
    scoped to [data-division="homeupgrades"] so it outranks page-level rules. */
 
 [data-division="homeupgrades"] {
@@ -74,6 +74,11 @@
 [data-division="homeupgrades"] .svc .more:hover { color: #005a9e; }
 [data-division="homeupgrades"] .parent-link:hover,
 [data-division="homeupgrades"] .nav a:hover { color: var(--sky-text); }
+/* Five nav links (About added): keep each label on one line down to the 961px desktop breakpoint. */
+[data-division="homeupgrades"] .nav a { white-space: nowrap; }
+@media (min-width: 961px) and (max-width: 1080px) {
+  [data-division="homeupgrades"] .nav { gap: 22px; }
+}
 [data-division="homeupgrades"] .ba-knob { background: var(--sky); color: #fff; box-shadow: var(--shadow-hover), 0 0 0 4px rgba(0, 150, 247, 0.18); }
 [data-division="homeupgrades"] .ba-handle:focus-visible .ba-knob { outline-color: #fff; }
 [data-division="homeupgrades"] .ba-tag-after { background: var(--sky); color: #fff; }

@@ -13,7 +13,7 @@ import { Route } from './sections/Route'
 import { ViewerDialog } from '../homeupgrades/work/ViewerDialog'
 
 /* Hub home. Its own motion (HubMotion, not MotionRoot): dock, reel, case videos, Lenis, panels, reveals, and the
-   Home Upgrades project viewer for the recent-work cards. */
+   Home Upgrade project viewer for the recent-work cards. */
 export function HubHome({ data }: { data: SiteData }) {
   return (
     <main id="main">

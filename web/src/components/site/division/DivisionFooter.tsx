@@ -1,4 +1,5 @@
 import { SITES, siteOrigin, type SiteKey } from '@/sites/config'
+import { areaLabel } from '@/sites/area'
 import type { SiteData } from '@/sites/data-shape'
 
 const PRIVACY_URL = `${siteOrigin('hub')}/privacy`
@@ -21,7 +22,7 @@ const COLUMNS: Record<'logistics' | 'homeupgrades', { services: L[]; company: L[
       ['Contact', '/contact'],
     ],
     others: [
-      { key: 'homeupgrades', dot: 'var(--gold)', label: 'Home Upgrades' },
+      { key: 'homeupgrades', dot: 'var(--gold)', label: 'Home Upgrade' },
       { key: 'multimedia', dot: 'var(--tell)', label: 'Multimedia' },
     ],
   },
@@ -32,6 +33,7 @@ const COLUMNS: Record<'logistics' | 'homeupgrades', { services: L[]; company: L[
       ['Handyman services', '/services/handyman'],
     ],
     company: [
+      ['About', '/about'],
       ['Our work', '/work'],
       ['How we work', '/#process'],
       ['Get a quote', '/#quote'],
@@ -44,7 +46,7 @@ const COLUMNS: Record<'logistics' | 'homeupgrades', { services: L[]; company: L[
   },
 }
 
-/** Prototype footer for Logistics and Home Upgrades (design/logistics-home.html). */
+/** Prototype footer for Logistics and Home Upgrade (design/logistics-home.html). */
 export function DivisionFooter({ site, data }: { site: SiteKey; data: SiteData }) {
   const cfg = SITES[site]
   const logo = cfg.logo!
@@ -94,7 +96,7 @@ export function DivisionFooter({ site, data }: { site: SiteKey; data: SiteData }
             {site === 'logistics' ? (
               <li><a href={cfg.cta.href}>Get a quote</a></li>
             ) : (
-              <li>Serving {data.areaServed ? data.areaServed.name : <span className="ph">[service area]</span>}</li>
+              <li>Serving {areaLabel(site, data) ?? <span className="ph">[service area]</span>}</li>
             )}
           </ul>
         </div>

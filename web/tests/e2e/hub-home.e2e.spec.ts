@@ -5,7 +5,7 @@ import { expectBasics, settled, watchPage } from './basics'
    reduced-motion checks that need no motion (the motion checks are in the second half of this file).
    One check -> one expect. */
 const URL = 'http://localhost:3000/'
-const TITLE = 'The Genix Group | Freight, Home Upgrades & Multimedia, Based in San Diego'
+const TITLE = 'The Genix Group | Freight, Home Upgrade & Multimedia, Based in San Diego'
 
 for (const [label, viewport, mobile] of [
   ['desktop', { width: 1440, height: 900 }, false],
@@ -59,9 +59,9 @@ for (const [label, viewport, mobile] of [
       else expect(box.width).toBeGreaterThan(300)
     })
 
-    test('reel opens on real Home Upgrades work', async ({ page }) => {
+    test('reel opens on real Home Upgrade work', async ({ page }) => {
       await page.goto(URL)
-      expect(await page.evaluate(() => document.querySelector<HTMLElement>('.reel .slide.on')!.dataset.name)).toBe('Home Upgrades')
+      expect(await page.evaluate(() => document.querySelector<HTMLElement>('.reel .slide.on')!.dataset.name)).toBe('Home Upgrade')
     })
 
     test('only the active caption shows', async ({ page }) => {
@@ -73,7 +73,7 @@ for (const [label, viewport, mobile] of [
     test('route cards link to each division', async ({ page }) => {
       await page.goto(URL)
       const hrefs = await page.$$eval('.option', (els) => els.map((e) => e.getAttribute('href')!))
-      // Logistics and Home Upgrades have /contact pages, but the hub cards still point at their home-page
+      // Logistics and Home Upgrade have /contact pages, but the hub cards still point at their home-page
       // quote forms; Multimedia (no form yet) goes to an email. links.e2e.spec.ts checks that these resolve.
       expect(hrefs.map((h) => h.replace(/^https?:\/\/([a-z]+)\..*?\/(#quote)$/, '$1/$2'))).toEqual([
         'logistics/#quote',
@@ -294,12 +294,12 @@ test.describe('logo dock (reduced motion)', () => {
 test.describe('reel (desktop)', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('opens on real Home Upgrades work (timed from load)', async ({ page }) => {
+  test('opens on real Home Upgrade work (timed from load)', async ({ page }) => {
     await page.goto(URL, { waitUntil: 'load' })
     const r = (await page.evaluate(REEL)) as ReelState
-    expect(r.names[r.on]).toBe('Home Upgrades')
+    expect(r.names[r.on]).toBe('Home Upgrade')
   })
-  test('Home Upgrades video playing', async ({ page }) => {
+  test('Home Upgrade video playing', async ({ page }) => {
     await page.goto(URL, { waitUntil: 'load' })
     await page.waitForFunction(
       () => {
@@ -331,7 +331,7 @@ test.describe('reel (desktop)', () => {
       expect(late.pressed).toEqual(['false', 'false', 'true'])
     })
     test('label waits for the picture', () => {
-      expect(early.label).toBe('Home Upgrades')
+      expect(early.label).toBe('Home Upgrade')
     })
     test('label matches the picture once it is in', () => {
       expect(late.label).toBe('Multimedia')

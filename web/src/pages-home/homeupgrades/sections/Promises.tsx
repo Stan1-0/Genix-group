@@ -12,7 +12,7 @@ const svgProps = {
 
 export function Promises() {
   return (
-    <section className="promises" aria-label="Why Genix Home Upgrades">
+    <section className="promises" aria-label="Why Genix Home Upgrade">
       <div className="wrap">
         <ul>
           <li data-reveal>
@@ -52,7 +52,7 @@ export function Promises() {
             </svg>
             <div>
               <p className="promise-title">Your local project partner</p>
-              <p className="promise-line">Serving California</p>
+              <p className="promise-line">Serving San Diego & Chula Vista</p>
             </div>
           </li>
         </ul>

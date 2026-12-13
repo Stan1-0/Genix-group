@@ -23,9 +23,10 @@ describe('ContactCard', () => {
     expect(out).toContain('href="mailto:ops@example.com"')
     expect(out).toContain('United States')
   })
-  it('has the Home Upgrades wording and fallback area', () => {
+  it('has the Home Upgrade wording and fallback area', () => {
     const out = html('homeupgrades', null)
-    expect(out).toContain('Serving California')
+    expect(out).toContain('Serving San Diego and Chula Vista')
+    expect(html('homeupgrades', { areaServed: 'California' })).toContain('Serving San Diego and Chula Vista')
     expect(out).toContain('to arrange a visit')
     expect(out).not.toMatch(/hours/i)
   })

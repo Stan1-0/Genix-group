@@ -56,7 +56,7 @@ export function Approach() {
           </p>
           <p className="body" data-reveal>
             Whether you&apos;re mounting a TV, adding an accent wall, or tackling the small tasks that have piled up,
-            Genix Home Upgrades is here to help you move forward.
+            Genix Home Upgrade is here to help you move forward.
           </p>
           <ul className="approach-checks">
             <li data-reveal>

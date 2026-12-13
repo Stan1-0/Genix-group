@@ -1,4 +1,4 @@
-/* Genix Home Upgrades quote form: tap-to-pick pills, two steps, photos,
+/* Genix Home Upgrade quote form: tap-to-pick pills, two steps, photos,
    inline validation and the prototype confirmation.
    Without this script the form is one ordinary form with both steps showing
    (no photo block: uploading needs the script).

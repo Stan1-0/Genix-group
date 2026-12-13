@@ -1,3 +1,4 @@
+import { areaLabel } from '@/sites/area'
 import type { SiteData } from '@/sites/data-shape'
 
 type Site = 'logistics' | 'homeupgrades'
@@ -9,7 +10,7 @@ const COPY: Record<Site, { area: (data: SiteData) => string; reply: string }> = 
     reply: "We'll get back to you within two business days with a price.",
   },
   homeupgrades: {
-    area: (d) => `Serving ${d.areaServed?.name ?? 'California'}`,
+    area: (d) => `Serving ${areaLabel('homeupgrades', d)}`,
     reply: "We'll get back to you within two business days to arrange a visit.",
   },
 }

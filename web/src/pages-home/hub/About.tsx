@@ -6,7 +6,7 @@ export const ABOUT_HEADINGS = ['Three businesses, one standard', 'Find us'] as c
 
 type Biz = { key: Exclude<SiteKey, 'hub'>; verb: string; color: string; body: string; promises: string[] }
 
-/* Promise titles are copied from the Logistics "Why" list and the Home Upgrades promise strip. */
+/* Promise titles are copied from the Logistics "Why" list and the Home Upgrade promise strip. */
 const BUSINESSES: Biz[] = [
   { key: 'logistics', verb: 'Move', color: 'var(--move)', body: 'Business freight, courier runs and home or office moves anywhere in the USA.', promises: ['A real person to call', 'Clear timelines', 'Price first'] },
   { key: 'homeupgrades', verb: 'Make', color: 'var(--make)', body: 'Accent walls, TV units, outdoor builds and handyman jobs for homes and commercial buildings.', promises: ['Care in every detail', 'No guesswork', 'For every kind of space', 'Your local project partner'] },
