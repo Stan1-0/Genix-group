@@ -339,6 +339,11 @@ html[data-site="homeupgrades"][data-site="homeupgrades"] .svc .more { color: var
 html[data-site="homeupgrades"][data-site="homeupgrades"] .svc .more:hover { color: #005a9e; }
 html[data-site="homeupgrades"][data-site="homeupgrades"] .parent-link:hover,
 html[data-site="homeupgrades"][data-site="homeupgrades"] .nav a:hover { color: var(--sky-text); }
+/* Five nav links (About added): keep each label on one line down to the 961px desktop breakpoint. */
+html[data-site="homeupgrades"][data-site="homeupgrades"] .nav a { white-space: nowrap; }
+@media (min-width: 961px) and (max-width: 1080px) {
+  html[data-site="homeupgrades"][data-site="homeupgrades"] .nav { gap: 22px; }
+}
 html[data-site="homeupgrades"][data-site="homeupgrades"] .ba-knob { background: var(--sky); color: #fff; box-shadow: var(--shadow-hover), 0 0 0 4px rgba(0, 150, 247, 0.18); }
 html[data-site="homeupgrades"][data-site="homeupgrades"] .ba-handle:focus-visible .ba-knob { outline-color: #fff; }
 html[data-site="homeupgrades"][data-site="homeupgrades"] .ba-tag-after { background: var(--sky); color: #fff; }

@@ -33,6 +33,7 @@ const COLUMNS: Record<'logistics' | 'homeupgrades', { services: L[]; company: L[
       ['Handyman services', '/services/handyman'],
     ],
     company: [
+      ['About', '/about'],
       ['Our work', '/work'],
       ['How we work', '/#process'],
       ['Get a quote', '/#quote'],

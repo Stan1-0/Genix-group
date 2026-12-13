@@ -108,6 +108,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
       { label: 'Services', href: '/services' },
       { label: 'Our work', href: '/work' },
       { label: 'How we work', href: '/#process' },
+      { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
     ],
     cta: { label: 'Get a quote', href: '/#quote' },
