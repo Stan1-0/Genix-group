@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { isEmail, isPhone, isZip } from '../rules'
 import type { Contact, FormDef, Row } from './types'
 
 export const HU_LABELS = {
@@ -18,7 +18,6 @@ export type HuQuote = {
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const pick = <K extends string>(map: Record<K, string>, v: unknown): K | null => (Object.hasOwn(map, str(v)) ? (str(v) as K) : null)
-const email = z.string().max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
 
 /** Up to 5 http(s) URLs from free text (split on whitespace or commas); everything else dropped. */
 export function parseLinks(text: string): string[] {
@@ -61,7 +60,7 @@ export const homeupgradesForm: FormDef<HuQuote> = {
     if (!timing) errors.timing = "Choose when you'd like to start."
     const budget = pick(HU_LABELS.budget, raw.budget)
     const zip = str(raw.zip)
-    if (!/^\d{5}$/.test(zip)) errors.zip = 'Enter a 5-digit ZIP code.'
+    if (!isZip(zip)) errors.zip = 'Enter a 5-digit ZIP code.'
     const notes = str(raw.notes)
     if (notes.length < 10) errors.notes = 'Tell us a little about the space.'
     const name = str(raw.name)
@@ -69,8 +68,8 @@ export const homeupgradesForm: FormDef<HuQuote> = {
     const phone = str(raw.phone) || null
     const mail = str(raw.email) || null
     if (!phone && !mail) errors.phone = 'Add a phone number or an email so we can reply.'
-    else if (phone && (phone.length > 40 || phone.replace(/\D/g, '').length < 10)) errors.phone = 'Enter a phone number with area code.'
-    if (mail && !email.safeParse(mail).success) errors.email = 'Enter an email like name@company.com.'
+    else if (phone && !isPhone(phone)) errors.phone = 'Enter a phone number with area code.'
+    if (mail && !isEmail(mail)) errors.email = 'Enter an email like name@company.com.'
     if (Object.keys(errors).length) return { ok: false, errors }
     return {
       ok: true,

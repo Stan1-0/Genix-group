@@ -2,6 +2,7 @@
 import { useEnhance } from './useEnhance'
 import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
 import { serverErrorMessage } from '@/inquiries/messages'
+import { isEmail, isPhone, isZip } from '@/inquiries/rules'
 
 const GRANT_TIMEOUT_MS = 15_000
 const UPLOAD_TIMEOUT_MS = 120_000 // a 10 MB photo on a slow phone connection
@@ -51,9 +52,6 @@ export function HuQuoteForm() {
     const photosOn = form.dataset.photos === 'on'
 
     // ---- rules ----
-    const validZip = (v: string) => /^\d{5}$/.test(v)
-    const validPhone = (v: string) => v.replace(/\D/g, '').length >= 10
-    const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
     const okType = (f: File) => (f.type ? TYPES.includes(f.type.toLowerCase()) : EXT.test(f.name))
     const isHeic = (f: File) => /heic|heif/i.test(f.type) || EXT.test(f.name)
 
@@ -125,7 +123,7 @@ export function HuQuoteForm() {
         setErr($(id), m); if (m) bad.push($(id))
       }
       const zip = $('hqZip')
-      const zipMsg = validZip(zip.value) ? '' : 'Enter a 5-digit ZIP code.'
+      const zipMsg = isZip(zip.value) ? '' : 'Enter a 5-digit ZIP code.'
       setErr(zip, zipMsg); if (zipMsg) bad.push(zip)
       return report(bad)
     }
@@ -140,8 +138,8 @@ export function HuQuoteForm() {
       const phone = $('hqPhone'), email = $('hqEmail')
       const p = phone.value.trim(), m = email.value.trim()
       const neither = !p && !m ? 'Add a phone number or an email so we can reply.' : ''
-      const phoneMsg = neither || (p && !validPhone(p) ? 'Enter a phone number with area code.' : '')
-      const emailMsg = m && !validEmail(m) ? 'Enter an email like name@company.com.' : ''
+      const phoneMsg = neither || (p && !isPhone(p) ? 'Enter a phone number with area code.' : '')
+      const emailMsg = m && !isEmail(m) ? 'Enter an email like name@company.com.' : ''
       setErr(phone, phoneMsg); if (phoneMsg) bad.push(phone)
       setErr(email, emailMsg); if (emailMsg) bad.push(email)
       return report(bad)
@@ -330,7 +328,7 @@ export function HuQuoteForm() {
     step2.hidden = true
     syncCallTime()
 
-    window.genixHuQuote = { validZip, okType }
+    window.genixHuQuote = { validZip: isZip, okType }
 
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
