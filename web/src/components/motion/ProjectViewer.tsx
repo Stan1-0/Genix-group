@@ -1,6 +1,7 @@
 'use client'
 import { Flip } from 'gsap/Flip'
 import { gsap, prefersReducedMotion } from './gsap'
+import { pauseSmoothScroll, resumeSmoothScroll } from './smooth-scroll'
 import { useEnhance } from './useEnhance'
 
 gsap.registerPlugin(Flip)
@@ -124,7 +125,7 @@ export function ProjectViewer({ selector = '.work-card' }: { selector?: string }
           title.textContent = card.dataset.title ?? ''
           desc.textContent = card.dataset.desc ?? ''
           dlg.showModal()
-          window.genixLenis?.stop()
+          pauseSmoothScroll()
           if (canFlip && state) {
             ctx.add(() => {
               Flip.from(state, { targets: media, duration: 0.65, ease: 'power3.inOut', scale: true, absolute: true })
@@ -185,7 +186,7 @@ export function ProjectViewer({ selector = '.work-card' }: { selector?: string }
         slot.querySelector('video')?.pause()
         slot.innerHTML = ''
         resetNav()
-        window.genixLenis?.start()
+        resumeSmoothScroll()
         opener?.focus()
       },
       { signal },
@@ -197,7 +198,7 @@ export function ProjectViewer({ selector = '.work-card' }: { selector?: string }
         // The close listener is already detached, so undo what it would have done.
         slot.querySelector('video')?.pause()
         dlg.close()
-        window.genixLenis?.start()
+        resumeSmoothScroll()
       }
       slot.innerHTML = ''
       resetNav()

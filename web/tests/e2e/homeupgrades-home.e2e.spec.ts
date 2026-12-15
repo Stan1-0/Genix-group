@@ -151,9 +151,9 @@ test.describe('reduced motion', () => {
 test.describe('interactions (desktop)', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('Lenis leaves touch scrolling native', async ({ page }) => {
+  test('Lenis smooth scrolling is on', async ({ page }) => {
     await page.goto(URL, { waitUntil: 'load' })
-    await expect.poll(() => page.evaluate(() => window.genixLenis?.options.syncTouch)).toBe(false)
+    await expect(page.locator('html')).toHaveClass(/(^|\s)lenis(\s|$)/)
   })
 
   test('clicking during the swing keeps your position', async ({ page }) => {
@@ -396,7 +396,7 @@ test.describe('reduced motion interactions', () => {
 
   test('no smooth scrolling', async ({ page }) => {
     await page.goto(URL, { waitUntil: 'load' })
-    expect(await page.evaluate(() => !!window.genixLenis)).toBe(false)
+    await expect(page.locator('html')).not.toHaveClass(/(^|\s)lenis(\s|$)/)
   })
 
   test('slider still works by keyboard', async ({ page }) => {

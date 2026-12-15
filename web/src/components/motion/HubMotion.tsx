@@ -1,6 +1,6 @@
 'use client'
-import Lenis from 'lenis'
 import { gsap, prefersReducedMotion, ScrollTrigger, SplitText } from './gsap'
+import { startSmoothScroll } from './smooth-scroll'
 import { useEnhance } from './useEnhance'
 
 /** Hub motion from design/hub-home.html: Lenis wheel smoothing (its own, as on the division
@@ -14,14 +14,7 @@ export function HubMotion() {
       return
     }
 
-    // Lenis: smooth mouse-wheel scrolling on desktop (touch stays native), driving ScrollTrigger
-    // lerp 0.18, not the 0.1 default: see MotionRoot — the wheel must not lag the hand.
-    const lenis = new Lenis({ lerp: 0.18, anchors: { offset: -72 } })
-    window.genixLenis = lenis
-    lenis.on('scroll', ScrollTrigger.update)
-    const tick = (t: number) => lenis.raf(t * 1000)
-    gsap.ticker.add(tick)
-    // default lag smoothing kept: a heavy frame must not fast-forward tweens
+    const stopSmoothScroll = startSmoothScroll(-72) // the hub header is 72px tall
 
     const splits: SplitText[] = []
     const ctx = gsap.context(() => {})
@@ -97,9 +90,7 @@ export function HubMotion() {
     return () => {
       splits.forEach((s) => s.revert())
       ctx.revert()
-      gsap.ticker.remove(tick)
-      lenis.destroy()
-      delete window.genixLenis
+      stopSmoothScroll()
       root.classList.remove('js-motion')
     }
   })

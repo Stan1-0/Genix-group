@@ -1,12 +1,9 @@
 'use client'
+import { isSmoothScrolling, scrollToElement } from './smooth-scroll'
 import { useEnhance } from './useEnhance'
 import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
 import { serverErrorMessage } from '@/inquiries/messages'
 import { isEmail, isPhone, isZip } from '@/inquiries/rules'
-
-declare global {
-  interface Window { genixQuote?: { selectKind: (kind: string) => void; validZip: (v: string) => boolean } }
-}
 
 /** Logistics quote form from design/js/quote-form.js: two tabs, two steps, inline validation.
     Send posts the form through the submitQuote Server Action and shows the reference it returns
@@ -45,10 +42,7 @@ export function QuoteForm() {
     // ---- bring the form back into view when a step swap leaves it under the sticky header ----
     function bringIntoView() {
       const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header')) || 76
-      if (form!.getBoundingClientRect().top < header) {
-        if (window.genixLenis) window.genixLenis.scrollTo(form!, { offset: -header })
-        else form!.scrollIntoView({ block: 'start' })
-      }
+      if (form!.getBoundingClientRect().top < header) scrollToElement(form!, -header)
     }
 
     // ---- tabs: swap the "what's moving" options, keep everything else ----
@@ -187,7 +181,7 @@ export function QuoteForm() {
         e.preventDefault()
         // Lenis is skipped under prefers-reduced-motion, so there's no smooth-scroll to bring
         // the form into view: do it ourselves in that case.
-        if (!window.genixLenis) form.scrollIntoView({ block: 'start' })
+        if (!isSmoothScrolling()) form.scrollIntoView({ block: 'start' })
         if (!$('qFrom').closest('[hidden]')) $('qFrom').focus({ preventScroll: true })
       }, { signal }))
 
@@ -197,8 +191,6 @@ export function QuoteForm() {
     step2.hidden = true
     $('qDate').min = todayISO()
     showOptions(kindOf())
-
-    window.genixQuote = { selectKind, validZip: isZip }
 
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
@@ -215,7 +207,6 @@ export function QuoteForm() {
       for (const g of groups) g.el.replaceChildren(...g.options)
       load.replaceChildren(...originalLoadChildren)
       load.value = ''
-      delete window.genixQuote
     }
   })
   return null

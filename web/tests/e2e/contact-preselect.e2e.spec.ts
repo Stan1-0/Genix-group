@@ -6,7 +6,7 @@ const HU = 'http://homeupgrades.localhost:3000/contact'
 test('Logistics ?kind=move checks Plan a move and shows the move load options', async ({ page }) => {
   await page.goto(`${LOG}?kind=move`)
   await expect(page.locator('input[name="kind"][value="move"]')).toBeChecked()
-  await page.waitForFunction(() => 'genixQuote' in window) // the enhancer has started
+  await page.waitForFunction(() => (document.getElementById('quote-form') as HTMLFormElement).noValidate) // the enhancer has started (JS mode)
   const options = await page.locator('#qLoad option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean))
   expect(options).toEqual(['studio', '1-2bed', '3bed', 'office'])
 })

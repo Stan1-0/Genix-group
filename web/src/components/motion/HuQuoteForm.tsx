@@ -1,4 +1,5 @@
 'use client'
+import { scrollToElement } from './smooth-scroll'
 import { useEnhance } from './useEnhance'
 import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
 import { serverErrorMessage } from '@/inquiries/messages'
@@ -17,10 +18,6 @@ const ICON =
 
 type Photo = { file: File; key: string; url: string; li: HTMLLIElement }
 type Grant = { uploadUrl: string; fields: Record<string, string>; publicId: string }
-
-declare global {
-  interface Window { genixHuQuote?: { validZip: (v: string) => boolean; okType: (f: File) => boolean } }
-}
 
 /** A signal that aborts after `ms`; older Safari has no AbortSignal.timeout, so fall back to a controller + timer. */
 function timeoutSignal(ms: number): AbortSignal {
@@ -75,10 +72,7 @@ export function HuQuoteForm() {
     // ---- bring the form back into view when a step swap leaves it under the sticky header ----
     function bringIntoView() {
       const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header')) || 76
-      if (form!.getBoundingClientRect().top < header) {
-        if (window.genixLenis) window.genixLenis.scrollTo(form!, { offset: -header - 16 })
-        else form!.scrollIntoView({ block: 'start' })
-      }
+      if (form!.getBoundingClientRect().top < header) scrollToElement(form!, -header - 16)
     }
     function goStep(n: number) {
       step1.hidden = n !== 1
@@ -328,8 +322,6 @@ export function HuQuoteForm() {
     step2.hidden = true
     syncCallTime()
 
-    window.genixHuQuote = { validZip: isZip, okType }
-
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
       $('hqT').value = ''
@@ -348,7 +340,6 @@ export function HuQuoteForm() {
       $('hqPhotosErr').textContent = ''
       if (photoBlock) { photoBlock.hidden = true; photoBlock.classList.remove('invalid') }
       picker.removeAttribute('aria-describedby')
-      delete window.genixHuQuote
     }
   })
   return null
