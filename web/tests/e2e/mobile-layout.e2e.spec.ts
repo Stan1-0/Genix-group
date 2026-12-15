@@ -14,7 +14,7 @@ test('hub: the open phone menu sits above the hero logo', async ({ page }) => {
     const l = document.querySelector('.lockup')!.getBoundingClientRect()
     const pts: [number, number][] = []
     for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.1, 0.5, 0.9]) pts.push([l.x + l.width * fx, l.y + l.height * fy])
-    return pts.filter(([x, y]) => y > n.top && y < n.bottom).map(([x, y]) => nav.contains(document.elementFromPoint(x, y)))
+    return pts.filter(([, y]) => y > n.top && y < n.bottom).map(([x, y]) => nav.contains(document.elementFromPoint(x, y)))
   })
   expect(covered.length).toBeGreaterThan(0)
   expect(covered.every(Boolean)).toBe(true)
