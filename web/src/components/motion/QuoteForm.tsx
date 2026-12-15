@@ -1,9 +1,7 @@
 'use client'
 import { useEnhance } from './useEnhance'
-import { submitQuote } from '@/inquiries/actions'
-import { rateLimitedMessage, serverErrorMessage } from '@/inquiries/messages'
-
-const SEND_TIMEOUT_MS = 15_000
+import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
+import { serverErrorMessage } from '@/inquiries/messages'
 
 declare global {
   interface Window { genixQuote?: { selectKind: (kind: string) => void; validZip: (v: string) => boolean } }
@@ -21,11 +19,10 @@ export function QuoteForm() {
     const step1 = form.querySelector<HTMLElement>('[data-step="1"]')!
     const step2 = form.querySelector<HTMLElement>('[data-step="2"]')!
     const load = document.getElementById('qLoad') as HTMLSelectElement
-    const status = document.getElementById('qStatus') as HTMLElement
+    const status = createFormStatus(document.getElementById('qStatus') as HTMLElement, VISIBLE_STATUS_STYLE)
     const originalLoadChildren = [...load.childNodes]
     const placeholder = load.querySelector('option[value=""]') as HTMLOptionElement
     const groups = [...load.querySelectorAll<HTMLOptGroupElement>('optgroup')].map((g) => ({ el: g, kind: g.dataset.kind, options: [...g.children] }))
-    let statusTimer: ReturnType<typeof setTimeout> | undefined
 
     // ---- rules ----
     const validZip = (v: string) => /^\d{5}$/.test(v)
@@ -40,25 +37,9 @@ export function QuoteForm() {
       else input.removeAttribute('aria-invalid')
       input.closest('.field')!.classList.toggle('invalid', !!msg)
     }
-    // A visible message (offline, rate limit, server error) vs. the screen-reader-only announcements.
-    function showStatus(msg: string) {
-      clearTimeout(statusTimer)
-      status.classList.remove('sr-only') // the message must be visible, not screen-reader only
-      status.style.cssText = 'margin-top:12px;font-weight:600'
-      status.textContent = msg
-      status.focus()
-    }
-    function quietStatus() {
-      status.classList.add('sr-only')
-      status.removeAttribute('style')
-    }
     function report(bad: HTMLElement[]) {
-      quietStatus()
-      if (!bad.length) { status.textContent = ''; return true }
-      const msg = bad.length === 1 ? '1 field needs attention.' : `${bad.length} fields need attention.`
-      status.textContent = '' // clear first so an identical repeat message is re-announced
-      clearTimeout(statusTimer)
-      statusTimer = setTimeout(() => { status.textContent = msg }, 50)
+      status.reportInvalid(bad.length)
+      if (!bad.length) return true
       bad[0].focus()
       return false
     }
@@ -165,26 +146,21 @@ export function QuoteForm() {
       if ($('qHp').value) return // bots fill the hidden field (the real build also checks server-side)
       if (form.dataset.sendMode === 'offline') {
         // The deployment can't take requests: never pretend the request was received.
-        showStatus(form.dataset.offlineMessage ?? '')
+        status.show(form.dataset.offlineMessage ?? '')
         return
       }
       const send = $('qSend') as unknown as HTMLButtonElement
       send.disabled = true
-      const fd = new FormData(form)
-      fd.set('js', '1')
       const phone = form.dataset.phone || null
-      let timer: ReturnType<typeof setTimeout> | undefined
-      const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), SEND_TIMEOUT_MS) })
-      Promise.race([submitQuote(null, fd), timeout])
+      sendInquiry(form)
         .then((r) => {
           if (r.ok) {
-            quietStatus()
+            status.reset()
             form.querySelector<HTMLElement>('.kind')!.hidden = true
             step1.hidden = true
             step2.hidden = true
             $('qRef').textContent = r.reference
             $('qSent').hidden = false
-            status.textContent = ''
             bringIntoView()
             $('qSent').focus({ preventScroll: true })
             return
@@ -197,10 +173,10 @@ export function QuoteForm() {
             report(bad)
             return
           }
-          showStatus(r.error === 'rate' ? rateLimitedMessage(phone) : serverErrorMessage(phone))
+          status.show(sendFailedMessage(r.error, phone))
         })
-        .catch(() => showStatus(serverErrorMessage(phone))) // network failure or no answer within SEND_TIMEOUT_MS
-        .finally(() => { clearTimeout(timer); send.disabled = false })
+        .catch(() => status.show(serverErrorMessage(phone))) // network failure or no answer in time
+        .finally(() => { send.disabled = false })
     }, { signal })
 
     // ---- links elsewhere on the page ----
@@ -228,10 +204,8 @@ export function QuoteForm() {
 
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
-      clearTimeout(statusTimer)
       $('qT').value = ''
-      quietStatus() // undo a visible offline/error message
-      status.textContent = ''
+      status.reset() // undo a visible offline/error message
       form.noValidate = false
       step1.hidden = false
       step2.hidden = false
