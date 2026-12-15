@@ -1,4 +1,5 @@
 import { JOBS } from '@/sites/jobs'
+import { isEmail, isPhone } from '../rules'
 import type { Contact, FormDef, Parsed, Row } from './types'
 
 /* A driver's application for an open Logistics job (/careers/<slug>). Short and phone-first: drivers apply from
@@ -45,7 +46,6 @@ export const JOB_MESSAGES = {
 } as const
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const pick = <T extends object>(map: T, v: string): v is Extract<keyof T, string> => Object.hasOwn(map, v)
 const jobTitle = (slug: string) => JOBS.find((j) => j.slug === slug)?.title ?? slug
 
@@ -56,9 +56,9 @@ export function parseJobApplication(raw: Record<string, unknown>): Parsed<JobApp
   const name = str(raw.name)
   if (!name) errors.name = JOB_MESSAGES.name
   const phone = str(raw.phone)
-  if (phone.length > 40 || phone.replace(/\D/g, '').length < 10) errors.phone = JOB_MESSAGES.phone
+  if (!isPhone(phone)) errors.phone = JOB_MESSAGES.phone
   const email = str(raw.email) || null
-  if (email && (email.length > 254 || !EMAIL.test(email))) errors.email = JOB_MESSAGES.email
+  if (email && !isEmail(email)) errors.email = JOB_MESSAGES.email
   const license = str(raw.license)
   if (!pick(LICENSE, license)) errors.license = JOB_MESSAGES.license
   const experience = str(raw.experience)

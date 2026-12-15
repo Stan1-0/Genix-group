@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { isEmail, isPhone, isZip } from './rules'
 
 /** Shared by the quote form enhancer (client) and submitQuote (server). Messages match the prototype. */
 export const LOADS = {
@@ -23,8 +23,6 @@ type Field = 'from' | 'to' | 'date' | 'load' | 'pallets' | 'name' | 'phone' | 'e
 export type FieldErrors = Partial<Record<Field, string>>
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
-const zip = /^\d{5}$/
-const email = z.string().max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
 
 /** A real calendar date in YYYY-MM-DD form (rejects 2026-02-30, 2026-13-01). */
 const isCalendarDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d
@@ -44,8 +42,8 @@ export function parseQuote(raw: Record<string, unknown>, today: string): { ok: t
   const errors: FieldErrors = {}
   const kind = str(raw.kind) === 'move' ? 'move' : 'business'
   const from = str(raw.from), to = str(raw.to)
-  if (!zip.test(from)) errors.from = 'Enter a 5-digit ZIP code.'
-  if (!zip.test(to)) errors.to = 'Enter a 5-digit ZIP code.'
+  if (!isZip(from)) errors.from = 'Enter a 5-digit ZIP code.'
+  if (!isZip(to)) errors.to = 'Enter a 5-digit ZIP code.'
 
   const flexible = str(raw.flexible) !== ''
   const date = flexible ? null : str(raw.date) || null
@@ -69,8 +67,8 @@ export function parseQuote(raw: Record<string, unknown>, today: string): { ok: t
   const phone = str(raw.phone) || null
   const mail = str(raw.email) || null
   if (!phone && !mail) errors.phone = 'Add a phone number or an email so we can reply.'
-  else if (phone && (phone.length > 40 || phone.replace(/\D/g, '').length < 10)) errors.phone = 'Enter a phone number with area code.'
-  if (mail && !email.safeParse(mail).success) errors.email = 'Enter an email like name@company.com.'
+  else if (phone && !isPhone(phone)) errors.phone = 'Enter a phone number with area code.'
+  if (mail && !isEmail(mail)) errors.email = 'Enter an email like name@company.com.'
 
   if (Object.keys(errors).length) return { ok: false, errors }
   const notes = str(raw.notes).slice(0, 2000) || null

@@ -1,3 +1,4 @@
+import { isEmail, isPhone } from '../rules'
 import type { Contact, FormDef, Parsed, Row } from './types'
 
 /** The hub Contact form's "Which business is this about?" choices (value → label). */
@@ -25,7 +26,6 @@ export const HUB_MESSAGES = {
 } as const
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function parseHubMessage(raw: Record<string, unknown>): Parsed<HubMessage> {
   const errors: Record<string, string> = {}
@@ -35,9 +35,9 @@ export function parseHubMessage(raw: Record<string, unknown>): Parsed<HubMessage
   if (!name) errors.name = HUB_MESSAGES.name
   const email = str(raw.email)
   if (!email) errors.email = HUB_MESSAGES.emailMissing
-  else if (email.length > 254 || !EMAIL.test(email)) errors.email = HUB_MESSAGES.email
+  else if (!isEmail(email)) errors.email = HUB_MESSAGES.email
   const phone = str(raw.phone) || null
-  if (phone && (phone.length > 40 || phone.replace(/\D/g, '').length < 10)) errors.phone = HUB_MESSAGES.phone
+  if (phone && !isPhone(phone)) errors.phone = HUB_MESSAGES.phone
   const message = str(raw.message).replace(/\r\n?/g, '\n')
   if (message.length < 10) errors.message = HUB_MESSAGES.messageShort
   else if (message.length > 2000) errors.message = HUB_MESSAGES.messageLong

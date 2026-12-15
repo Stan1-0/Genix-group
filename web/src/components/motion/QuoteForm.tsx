@@ -2,6 +2,7 @@
 import { useEnhance } from './useEnhance'
 import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
 import { serverErrorMessage } from '@/inquiries/messages'
+import { isEmail, isPhone, isZip } from '@/inquiries/rules'
 
 declare global {
   interface Window { genixQuote?: { selectKind: (kind: string) => void; validZip: (v: string) => boolean } }
@@ -25,10 +26,7 @@ export function QuoteForm() {
     const groups = [...load.querySelectorAll<HTMLOptGroupElement>('optgroup')].map((g) => ({ el: g, kind: g.dataset.kind, options: [...g.children] }))
 
     // ---- rules ----
-    const validZip = (v: string) => /^\d{5}$/.test(v)
     const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10) }
-    const validPhone = (v: string) => v.replace(/\D/g, '').length >= 10
-    const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 
     // ---- errors ----
     function setErr(input: HTMLElement, msg: string) {
@@ -104,7 +102,7 @@ export function QuoteForm() {
     function checkStep1() {
       const bad: HTMLElement[] = []
       for (const zip of [$('qFrom'), $('qTo')]) {
-        const msg = validZip(zip.value) ? '' : 'Enter a 5-digit ZIP code.'
+        const msg = isZip(zip.value) ? '' : 'Enter a 5-digit ZIP code.'
         setErr(zip, msg); if (msg) bad.push(zip)
       }
       const date = $('qDate')
@@ -129,8 +127,8 @@ export function QuoteForm() {
       const phone = $('qPhone'), email = $('qEmail')
       const p = phone.value.trim(), m = email.value.trim()
       const neither = !p && !m ? 'Add a phone number or an email so we can reply.' : ''
-      const phoneMsg = neither || (p && !validPhone(p) ? 'Enter a phone number with area code.' : '')
-      const emailMsg = m && !validEmail(m) ? 'Enter an email like name@company.com.' : ''
+      const phoneMsg = neither || (p && !isPhone(p) ? 'Enter a phone number with area code.' : '')
+      const emailMsg = m && !isEmail(m) ? 'Enter an email like name@company.com.' : ''
       setErr(phone, phoneMsg); if (phoneMsg) bad.push(phone)
       setErr(email, emailMsg); if (emailMsg) bad.push(email)
       return report(bad)
@@ -200,7 +198,7 @@ export function QuoteForm() {
     $('qDate').min = todayISO()
     showOptions(kindOf())
 
-    window.genixQuote = { selectKind, validZip }
+    window.genixQuote = { selectKind, validZip: isZip }
 
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
