@@ -195,6 +195,9 @@ export interface Site {
    * US format, e.g. (619) 555-0100
    */
   phone?: string | null;
+  /**
+   * Shown on this site, and where its form enquiries are sent. Must be a working mailbox or alias. Empty: the group inbox (INQUIRY_TO).
+   */
   email?: string | null;
   address?: {
     street?: string | null;
