@@ -1,13 +1,6 @@
 // @vitest-environment jsdom
+import './support/browser-stubs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-// jsdom has neither matchMedia (GSAP's ScrollTrigger calls it as it loads) nor ResizeObserver (Lenis watches the page
-// size with it): stub both before the imports below run.
-vi.hoisted(() => {
-  window.matchMedia = (query: string) =>
-    ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
-  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
-})
 import {
   isSmoothScrolling,
   pauseSmoothScroll,
