@@ -29,13 +29,13 @@ describe('jobs', () => {
     for (const j of JOBS) expect(j.summary).toContain(`$${j.pay.min}–$${j.pay.max}`)
   })
   it('builds a JobPosting with the fields Google for Jobs requires', () => {
-    const ld = jobPostingJsonLd(JOBS[0], root) as Record<string, any>
+    const ld = jobPostingJsonLd(JOBS[0], root)
     expect(ld['@type']).toBe('JobPosting')
     for (const k of ['title', 'description', 'datePosted', 'validThrough', 'hiringOrganization', 'jobLocation', 'baseSalary', 'employmentType']) expect(ld[k]).toBeTruthy()
     expect(ld.url).toBe('https://logistics.thegenixgroup.com/careers/box-truck-driver')
     expect(ld.hiringOrganization).toMatchObject({ name: 'Genix Logistics', sameAs: 'https://logistics.thegenixgroup.com/' })
-    expect(ld.jobLocation.address).toMatchObject({ addressLocality: 'San Diego', addressRegion: 'CA', addressCountry: 'US' })
-    expect(ld.baseSalary.value).toEqual({ '@type': 'QuantitativeValue', minValue: 22, maxValue: 26, unitText: 'HOUR' })
+    expect(ld).toMatchObject({ jobLocation: { address: { addressLocality: 'San Diego', addressRegion: 'CA', addressCountry: 'US' } } })
+    expect(ld).toHaveProperty('baseSalary.value', { '@type': 'QuantitativeValue', minValue: 22, maxValue: 26, unitText: 'HOUR' })
   })
   it('lists careers and the open job on the Logistics sitemap and llms.txt only', () => {
     expect(sitemapXml('logistics', root)).toContain('<loc>https://logistics.thegenixgroup.com/careers/box-truck-driver</loc>')

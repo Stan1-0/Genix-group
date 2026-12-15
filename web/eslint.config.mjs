@@ -31,6 +31,14 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Payload generates every migration from one template whose up/down take { db, payload, req }, used or not.
+    // Unused arguments are expected there; unused variables are still reported.
+    files: ['src/migrations/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['warn', { args: 'none', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^(_|ignore)' }],
+    },
+  },
   globalIgnores([
     // eslint-config-next's default ignores, kept because globalIgnores replaces them:
     '.next/**',

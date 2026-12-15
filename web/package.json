@@ -11,7 +11,7 @@
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
     "build:vercel": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build",
     "start": "next start",
-    "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
+    "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint . --max-warnings 0",
     "test:unit": "vitest run tests/unit",
     "test:int": "vitest run tests/int",
     "test:e2e": "playwright test",
