@@ -1,10 +1,9 @@
 'use client'
 import { useEnhance } from './useEnhance'
-import { submitQuote } from '@/inquiries/actions'
+import { createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
 import { parseHubMessage } from '@/inquiries/forms/hub'
-import { rateLimitedMessage, serverErrorMessage } from '@/inquiries/messages'
+import { serverErrorMessage } from '@/inquiries/messages'
 
-const SEND_TIMEOUT_MS = 15_000
 const ORDER = ['name', 'email', 'phone', 'about', 'message'] as const
 type Key = (typeof ORDER)[number]
 const FIELD_ID: Record<Key, string> = { about: 'hcAbout', name: 'hcName', email: 'hcEmail', phone: 'hcPhone', message: 'hcMessage' }
@@ -16,10 +15,9 @@ export function HubContactForm() {
     const form = document.getElementById('message') as HTMLFormElement | null
     if (!form) return
     const $ = (id: string) => document.getElementById(id) as HTMLElement
-    const status = $('hcStatus')
+    const status = createFormStatus($('hcStatus'))
     const sent = $('hcSent')
     const hidden: HTMLElement[] = []
-    let statusTimer: ReturnType<typeof setTimeout> | undefined
     const focusTarget = (k: Key) => (k === 'about' ? form.querySelector<HTMLInputElement>('input[name="about"]')! : $(FIELD_ID[k]))
 
     function setErr(k: Key, msg: string) {
@@ -29,13 +27,6 @@ export function HubContactForm() {
       else el.removeAttribute('aria-invalid')
       ;(k === 'about' ? el : el.closest('.field'))!.classList.toggle('invalid', !!msg)
     }
-    // A visible message (offline, rate limit, server error) vs. the screen-reader-only announcements.
-    function showStatus(msg: string) {
-      clearTimeout(statusTimer)
-      status.classList.remove('sr-only')
-      status.textContent = msg
-      status.focus()
-    }
     function raw() {
       const fd = new FormData(form!)
       return Object.fromEntries(ORDER.map((k) => [k, fd.get(k) ?? '']))
@@ -43,14 +34,8 @@ export function HubContactForm() {
     function show(errors: Record<string, string | undefined>) {
       ORDER.forEach((k) => setErr(k, errors[k] ?? ''))
       const bad = ORDER.filter((k) => errors[k])
-      status.classList.add('sr-only')
-      clearTimeout(statusTimer)
-      status.textContent = '' // clear first so an identical repeat message is re-announced
-      if (bad.length) {
-        const msg = bad.length === 1 ? '1 field needs attention.' : `${bad.length} fields need attention.`
-        statusTimer = setTimeout(() => { status.textContent = msg }, 50)
-        focusTarget(bad[0]).focus()
-      }
+      status.reportInvalid(bad.length)
+      if (bad.length) focusTarget(bad[0]).focus()
     }
 
     form.addEventListener('input', (e) => {
@@ -65,19 +50,14 @@ export function HubContactForm() {
       if (!parsed.ok) { show(parsed.errors); return }
       show({})
       if (($('hcHp') as HTMLInputElement).value) return // bots fill the hidden field (the server checks too)
-      if (form.dataset.sendMode === 'offline') { showStatus(form.dataset.offlineMessage ?? ''); return }
+      if (form.dataset.sendMode === 'offline') { status.show(form.dataset.offlineMessage ?? ''); return }
       const send = $('hcSend') as HTMLButtonElement
       send.disabled = true
-      const fd = new FormData(form)
-      fd.set('js', '1')
       const phone = form.dataset.phone || null
-      let timer: ReturnType<typeof setTimeout> | undefined
-      const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), SEND_TIMEOUT_MS) })
-      Promise.race([submitQuote(null, fd), timeout])
+      sendInquiry(form)
         .then((r) => {
           if (r.ok) {
-            status.classList.add('sr-only')
-            status.textContent = ''
+            status.reset()
             for (const el of form.querySelectorAll<HTMLElement>(':scope > :not(#hcSent):not(#hcStatus):not(input[type="hidden"])')) { el.hidden = true; hidden.push(el) }
             $('hcRef').textContent = r.reference
             sent.hidden = false
@@ -85,21 +65,19 @@ export function HubContactForm() {
             return
           }
           if (r.fieldErrors) { show(r.fieldErrors); return }
-          showStatus(r.error === 'rate' ? rateLimitedMessage(phone) : serverErrorMessage(phone))
+          status.show(sendFailedMessage(r.error, phone))
         })
-        .catch(() => showStatus(serverErrorMessage(phone))) // network failure or no answer within SEND_TIMEOUT_MS
-        .finally(() => { clearTimeout(timer); send.disabled = false })
+        .catch(() => status.show(serverErrorMessage(phone))) // network failure or no answer in time
+        .finally(() => { send.disabled = false })
     }, { signal })
 
     form.noValidate = true // JS mode uses the inline messages; no-JS keeps native validation
     ;($('hcT') as HTMLInputElement).value = String(Date.now()) // the server's "too fast" guard
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
-      clearTimeout(statusTimer)
       form.noValidate = false
       ;($('hcT') as HTMLInputElement).value = ''
-      status.classList.add('sr-only')
-      status.textContent = ''
+      status.reset()
       for (const el of hidden) el.hidden = false
       sent.hidden = true
       ORDER.forEach((k) => setErr(k, ''))

@@ -23,7 +23,7 @@ Everything you need to run, test and deploy is in **[`web/README.md`](web/README
 ## Conventions
 
 - **Secrets never go in git.** Copy `web/.env.example` to `web/.env` locally; production values live in Vercel.
-- **Branches:** work on a feature branch, open a PR into `main`. CI (typecheck + unit tests) must pass.
+- **Branches:** work on a feature branch, open a PR into `main`. CI (typecheck, unit tests, lint and integration tests) must pass.
 - **Formatting:** Prettier (`web/.prettierrc.json`) and `.editorconfig`; line endings are LF (`.gitattributes`).
 - **Database changes:** create a migration (`npx payload migrate:create <name>`) and commit `web/src/migrations/`.
 - **Brand:** the gold X in the GENIX logo is a trademark: show the logo whole, never reshape or reuse the X.

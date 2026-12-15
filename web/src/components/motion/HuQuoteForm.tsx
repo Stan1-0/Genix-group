@@ -1,9 +1,8 @@
 'use client'
 import { useEnhance } from './useEnhance'
-import { submitQuote } from '@/inquiries/actions'
-import { rateLimitedMessage, serverErrorMessage } from '@/inquiries/messages'
+import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
+import { serverErrorMessage } from '@/inquiries/messages'
 
-const SEND_TIMEOUT_MS = 15_000
 const GRANT_TIMEOUT_MS = 15_000
 const UPLOAD_TIMEOUT_MS = 120_000 // a 10 MB photo on a slow phone connection
 const MAX_PHOTOS = 5
@@ -45,12 +44,11 @@ export function HuQuoteForm() {
     const step1 = form.querySelector<HTMLElement>('[data-step="1"]')!
     const step2 = form.querySelector<HTMLElement>('[data-step="2"]')!
     const steps = $('hqSteps') as unknown as HTMLElement
-    const status = $('hqStatus') as unknown as HTMLElement
+    const status = createFormStatus($('hqStatus'), VISIBLE_STATUS_STYLE)
     const callTime = $('hqCallTime') as unknown as HTMLElement
     const send = $('hqSend') as unknown as HTMLButtonElement
     const sendHTML = send.innerHTML
     const photosOn = form.dataset.photos === 'on'
-    let statusTimer: ReturnType<typeof setTimeout> | undefined
 
     // ---- rules ----
     const validZip = (v: string) => /^\d{5}$/.test(v)
@@ -69,27 +67,9 @@ export function HuQuoteForm() {
     }
     // the element that takes focus for an error: a group's first pill
     const focusTarget = (el: HTMLElement) => (el.matches('fieldset') ? el.querySelector<HTMLElement>('input:checked, input')! : el)
-    // A visible message (offline, rate limit, server error) vs. the screen-reader-only announcements.
-    function showStatus(msg: string) {
-      clearTimeout(statusTimer)
-      status.classList.remove('sr-only') // the message must be visible, not screen-reader only
-      status.style.cssText = 'margin-top:12px;font-weight:600'
-      status.textContent = msg
-      status.focus()
-    }
-    function quietStatus() {
-      status.classList.add('sr-only')
-      status.removeAttribute('style')
-    }
-    function announce(msg: string) {
-      status.textContent = '' // clear first so an identical repeat message is re-announced
-      clearTimeout(statusTimer)
-      statusTimer = setTimeout(() => { status.textContent = msg }, 50)
-    }
     function report(bad: HTMLElement[]) {
-      quietStatus()
-      if (!bad.length) { status.textContent = ''; return true }
-      announce(bad.length === 1 ? '1 field needs attention.' : `${bad.length} fields need attention.`)
+      status.reportInvalid(bad.length)
+      if (!bad.length) return true
       focusTarget(bad[0]).focus()
       return false
     }
@@ -177,7 +157,7 @@ export function HuQuoteForm() {
     function photoErr(msg: string) {
       $('hqPhotosErr').textContent = msg
       photoBlock?.classList.toggle('invalid', !!msg)
-      if (msg) announce(msg) // focus stays put: announce it
+      if (msg) status.announce(msg) // focus stays put: announce it
     }
     function labelTiles() {
       photos.forEach((p, i) => p.li.querySelector('.tile-remove')!.setAttribute('aria-label', `Remove photo ${i + 1}, ${p.file.name}`))
@@ -292,24 +272,19 @@ export function HuQuoteForm() {
       const phone = form!.dataset.phone || null
       sending = true
       send.disabled = true
-      let timer: ReturnType<typeof setTimeout> | undefined
       try {
         if (inFlight.size) {
           send.textContent = 'Uploading photos…'
           await Promise.allSettled([...inFlight])
         }
-        const fd = new FormData(form!)
-        fd.set('js', '1')
-        const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), SEND_TIMEOUT_MS) })
-        const r = await Promise.race([submitQuote(null, fd), timeout])
+        const r = await sendInquiry(form!)
         if (r.ok) {
-          quietStatus()
+          status.reset() // focusing #hqSent already reads the confirmation
           step1.hidden = true
           step2.hidden = true
           steps.hidden = true
           $('hqRef').textContent = r.reference
           $('hqSent').hidden = false
-          status.textContent = '' // focusing #hqSent already reads the confirmation
           for (const p of photos) if (p.url) { URL.revokeObjectURL(p.url); p.url = '' }
           bringIntoView()
           $('hqSent').focus({ preventScroll: true })
@@ -320,14 +295,13 @@ export function HuQuoteForm() {
           const bad = Object.keys(ids).filter((k) => r.fieldErrors![k]).map((k) => { const el = $(ids[k]); setErr(el, r.fieldErrors![k]); return el as HTMLElement })
           if (bad.some((el) => step1.contains(el))) goStep(1)
           if (bad.length) { report(bad.filter((el) => !el.closest('[hidden]'))); return }
-          showStatus(serverErrorMessage(phone)) // an error for a field the form doesn't show
+          status.show(serverErrorMessage(phone)) // an error for a field the form doesn't show
           return
         }
-        showStatus(r.error === 'rate' ? rateLimitedMessage(phone) : serverErrorMessage(phone))
+        status.show(sendFailedMessage(r.error, phone))
       } catch {
-        showStatus(serverErrorMessage(phone)) // network failure or no answer within SEND_TIMEOUT_MS
+        status.show(serverErrorMessage(phone)) // network failure or no answer in time
       } finally {
-        clearTimeout(timer)
         send.innerHTML = sendHTML
         send.disabled = false
         sending = false
@@ -344,7 +318,7 @@ export function HuQuoteForm() {
       if ($('hqHp').value) return // bots fill the hidden field (the server checks it too)
       if (form.dataset.sendMode === 'offline') {
         // The deployment can't take requests: never pretend the request was received.
-        showStatus(form.dataset.offlineMessage ?? '')
+        status.show(form.dataset.offlineMessage ?? '')
         return
       }
       void sendRequest()
@@ -360,10 +334,8 @@ export function HuQuoteForm() {
 
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
-      clearTimeout(statusTimer)
       $('hqT').value = ''
-      quietStatus()
-      status.textContent = ''
+      status.reset()
       form.noValidate = false
       step1.hidden = false
       step2.hidden = false
