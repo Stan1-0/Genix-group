@@ -1,39 +1,15 @@
 'use client'
+import { enhancePhotos } from './hu-photos'
 import { useEnhance } from './useEnhance'
-import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
+import { VISIBLE_STATUS_STYLE, bringFormIntoView, createFormStatus, sendFailedMessage, sendInquiry, setFieldError } from './inquiry-form'
 import { serverErrorMessage } from '@/inquiries/messages'
 import { isEmail, isPhone, isZip } from '@/inquiries/rules'
 
-const GRANT_TIMEOUT_MS = 15_000
-const UPLOAD_TIMEOUT_MS = 120_000 // a 10 MB photo on a slow phone connection
-const MAX_PHOTOS = 5
-const MAX_BYTES = 10_485_760 // 10 MB
-const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
-const EXT = /\.(heic|heif)$/i // some browsers report no type for HEIC: fall back to the extension
-const UPLOAD_FAILED = "That photo didn't upload. Try again, or send without it."
-const ICON =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>'
-
-type Photo = { file: File; key: string; url: string; li: HTMLLIElement }
-type Grant = { uploadUrl: string; fields: Record<string, string>; publicId: string }
-
-declare global {
-  interface Window { genixHuQuote?: { validZip: (v: string) => boolean; okType: (f: File) => boolean } }
-}
-
-/** A signal that aborts after `ms`; older Safari has no AbortSignal.timeout, so fall back to a controller + timer. */
-function timeoutSignal(ms: number): AbortSignal {
-  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms)
-  const c = new AbortController()
-  setTimeout(() => c.abort(), ms)
-  return c.signal
-}
+/** Room left between the sticky header and the form when a step swap scrolls it back into view. */
+const GAP_BELOW_HEADER = 16
 
 /** Home Upgrade quote form from design/js/hu-quote-form.js: tap-to-pick pills, two steps,
-    inline validation and photos. Each photo uploads straight to Cloudinary through a one-time
-    grant from POST /uploads; a finished upload adds a hidden `photos` input (its public id) to
-    its tile, so removing the tile removes it from the request. Send waits for uploads still in
+    inline validation and photos (see hu-photos.ts). Send waits for photo uploads still in
     flight, then posts through the submitQuote Server Action and shows the reference it returns
     (or the server's field errors / a rate-limit or error message). In offline mode
     (data-send-mode="offline") Send shows the call/email message instead and posts nothing. */
@@ -49,20 +25,7 @@ export function HuQuoteForm() {
     const callTime = $('hqCallTime') as unknown as HTMLElement
     const send = $('hqSend') as unknown as HTMLButtonElement
     const sendHTML = send.innerHTML
-    const photosOn = form.dataset.photos === 'on'
 
-    // ---- rules ----
-    const okType = (f: File) => (f.type ? TYPES.includes(f.type.toLowerCase()) : EXT.test(f.name))
-    const isHeic = (f: File) => /heic|heif/i.test(f.type) || EXT.test(f.name)
-
-    // ---- errors: an input or a pill group (fieldset) ----
-    function setErr(el: HTMLElement, msg: string) {
-      const err = document.getElementById(el.id + 'Err')
-      if (err) err.textContent = msg || ''
-      if (msg) el.setAttribute('aria-invalid', 'true')
-      else el.removeAttribute('aria-invalid')
-      el.closest('.field, .pills, .photos')?.classList.toggle('invalid', !!msg)
-    }
     // the element that takes focus for an error: a group's first pill
     const focusTarget = (el: HTMLElement) => (el.matches('fieldset') ? el.querySelector<HTMLElement>('input:checked, input')! : el)
     function report(bad: HTMLElement[]) {
@@ -72,19 +35,11 @@ export function HuQuoteForm() {
       return false
     }
 
-    // ---- bring the form back into view when a step swap leaves it under the sticky header ----
-    function bringIntoView() {
-      const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header')) || 76
-      if (form!.getBoundingClientRect().top < header) {
-        if (window.genixLenis) window.genixLenis.scrollTo(form!, { offset: -header - 16 })
-        else form!.scrollIntoView({ block: 'start' })
-      }
-    }
     function goStep(n: number) {
       step1.hidden = n !== 1
       step2.hidden = n !== 2
       steps.children[1].classList.toggle('on', n === 2)
-      bringIntoView()
+      bringFormIntoView(form!, GAP_BELOW_HEADER)
       ;(n === 2 ? $('hqStep2Title') : $('hqStep1Title')).focus({ preventScroll: true })
     }
 
@@ -97,7 +52,7 @@ export function HuQuoteForm() {
 
     form.addEventListener('change', (e) => {
       const group = (e.target as HTMLElement).closest<HTMLElement>('.pills')
-      if (group && group.id !== 'hqCallTime') setErr(group, '')
+      if (group && group.id !== 'hqCallTime') setFieldError(group, '')
     }, { signal })
     form.addEventListener('input', (e) => {
       const t = e.target as HTMLInputElement
@@ -106,8 +61,8 @@ export function HuQuoteForm() {
         if (filtered !== t.value) t.value = filtered
       }
       if (t.id === 'hqPhone') syncCallTime()
-      if (t.id === 'hqPhone' || t.id === 'hqEmail') { setErr($('hqPhone'), ''); setErr($('hqEmail'), '') }
-      else if (t.closest && t.closest('.field') && document.getElementById(t.id + 'Err')) setErr(t, '')
+      if (t.id === 'hqPhone' || t.id === 'hqEmail') { setFieldError($('hqPhone'), ''); setFieldError($('hqEmail'), '') }
+      else if (t.closest && t.closest('.field') && document.getElementById(t.id + 'Err')) setFieldError(t, '')
     }, { signal })
 
     // ---- checks ----
@@ -120,149 +75,32 @@ export function HuQuoteForm() {
         ['hqTiming', 'timing', "Choose when you'd like to start."],
       ] as const) {
         const m = picked(name) ? '' : msg
-        setErr($(id), m); if (m) bad.push($(id))
+        setFieldError($(id), m); if (m) bad.push($(id))
       }
       const zip = $('hqZip')
       const zipMsg = isZip(zip.value) ? '' : 'Enter a 5-digit ZIP code.'
-      setErr(zip, zipMsg); if (zipMsg) bad.push(zip)
+      setFieldError(zip, zipMsg); if (zipMsg) bad.push(zip)
       return report(bad)
     }
     function checkStep2() {
       const bad: HTMLElement[] = []
       const notes = $('hqNotes')
       const notesMsg = notes.value.trim().length >= 10 ? '' : 'Tell us a little about the space.'
-      setErr(notes, notesMsg); if (notesMsg) bad.push(notes)
+      setFieldError(notes, notesMsg); if (notesMsg) bad.push(notes)
       const name = $('hqName')
       const nameMsg = name.value.trim() ? '' : 'Enter your name.'
-      setErr(name, nameMsg); if (nameMsg) bad.push(name)
+      setFieldError(name, nameMsg); if (nameMsg) bad.push(name)
       const phone = $('hqPhone'), email = $('hqEmail')
       const p = phone.value.trim(), m = email.value.trim()
       const neither = !p && !m ? 'Add a phone number or an email so we can reply.' : ''
       const phoneMsg = neither || (p && !isPhone(p) ? 'Enter a phone number with area code.' : '')
       const emailMsg = m && !isEmail(m) ? 'Enter an email like name@company.com.' : ''
-      setErr(phone, phoneMsg); if (phoneMsg) bad.push(phone)
-      setErr(email, emailMsg); if (emailMsg) bad.push(email)
+      setFieldError(phone, phoneMsg); if (phoneMsg) bad.push(phone)
+      setFieldError(email, emailMsg); if (emailMsg) bad.push(email)
       return report(bad)
     }
 
-    // ---- photos: each one uploads to Cloudinary through a grant from /uploads ----
-    const photoBlock = form.querySelector<HTMLElement>('[data-photos]:not(form)')
-    const drop = $('hqPhotos') as unknown as HTMLElement
-    const picker = $('hqPhotoInput')
-    const list = $('hqPhotoList') as unknown as HTMLUListElement
-    const photos: Photo[] = []
-    const inFlight = new Set<Promise<void>>()
-    function photoErr(msg: string) {
-      $('hqPhotosErr').textContent = msg
-      photoBlock?.classList.toggle('invalid', !!msg)
-      if (msg) status.announce(msg) // focus stays put: announce it
-    }
-    function labelTiles() {
-      photos.forEach((p, i) => p.li.querySelector('.tile-remove')!.setAttribute('aria-label', `Remove photo ${i + 1}, ${p.file.name}`))
-    }
-    function dropPhoto(p: Photo) {
-      const i = photos.indexOf(p)
-      if (i >= 0) photos.splice(i, 1)
-      if (p.url) URL.revokeObjectURL(p.url)
-      p.li.remove()
-      labelTiles()
-      return i
-    }
-    async function upload(p: Photo) {
-      const type = p.file.type || 'image/heic'
-      const g = await fetch('/uploads', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, size: p.file.size }), signal: timeoutSignal(GRANT_TIMEOUT_MS),
-      })
-      if (!g.ok) throw new Error(`grant ${g.status}`)
-      const grant = (await g.json()) as Grant
-      if (!grant.uploadUrl || !grant.publicId) throw new Error('bad grant')
-      const body = new FormData()
-      for (const [k, v] of Object.entries(grant.fields ?? {})) body.append(k, v)
-      body.append('file', p.file)
-      const u = await fetch(grant.uploadUrl, { method: 'POST', body, signal: timeoutSignal(UPLOAD_TIMEOUT_MS) })
-      if (!u.ok) throw new Error(`upload ${u.status}`)
-      if (!photos.includes(p)) return // removed while uploading: never attach it
-      const input = document.createElement('input')
-      input.type = 'hidden'
-      input.name = 'photos'
-      input.value = grant.publicId
-      p.li.append(input)
-      p.li.dataset.state = 'done'
-    }
-    function addFiles(files: File[]) {
-      let msg = ''
-      for (const file of files) {
-        const key = `${file.name}|${file.size}|${file.lastModified}`
-        if (photos.some((p) => p.key === key)) continue // the same photo picked twice: keep one
-        if (photos.length >= MAX_PHOTOS) { msg = msg || 'You can add up to 5 photos.'; break }
-        if (!okType(file)) { msg = msg || 'Only JPG, PNG, WebP or HEIC photos.'; continue }
-        if (file.size > MAX_BYTES) { msg = msg || 'Photos must be 10 MB or smaller.'; continue }
-        const li = document.createElement('li')
-        li.className = 'tile'
-        li.dataset.state = 'uploading'
-        let url = ''
-        if (isHeic(file)) {
-          li.innerHTML = `<span class="tile-icon">${ICON}</span>` // browsers can't preview HEIC
-        } else {
-          url = URL.createObjectURL(file)
-          const img = document.createElement('img')
-          img.src = url
-          img.alt = ''
-          li.append(img)
-        }
-        const rm = document.createElement('button')
-        rm.type = 'button'
-        rm.className = 'tile-remove'
-        rm.innerHTML = '<span aria-hidden="true">✕</span>'
-        li.append(rm)
-        list.append(li)
-        const p: Photo = { file, key, url, li }
-        photos.push(p)
-        const job: Promise<void> = upload(p)
-          .catch(() => {
-            if (!photos.includes(p)) return // removed meanwhile: nothing to report
-            dropPhoto(p)
-            photoErr(UPLOAD_FAILED)
-          })
-          .finally(() => inFlight.delete(job))
-        inFlight.add(job)
-      }
-      labelTiles()
-      photoErr(msg)
-    }
-    function removePhoto(li: HTMLElement) {
-      const p = photos.find((x) => x.li === li)
-      if (!p) return
-      const i = dropPhoto(p)
-      photoErr('')
-      // keep focus in the list: the next tile's ✕, else the previous, else the picker
-      const next = photos[i] || photos[i - 1]
-      ;(next ? next.li.querySelector<HTMLElement>('.tile-remove')! : picker).focus()
-    }
-
-    if (photoBlock) {
-      photoBlock.hidden = !photosOn
-      if (photosOn) {
-        picker.setAttribute('aria-describedby', 'hqPhotosErr')
-        picker.addEventListener('change', () => { addFiles([...(picker.files ?? [])]); picker.value = '' }, { signal })
-        list.addEventListener('click', (e) => {
-          const rm = (e.target as HTMLElement).closest('.tile-remove')
-          if (rm) removePhoto(rm.closest<HTMLElement>('.tile')!)
-        }, { signal })
-        for (const t of ['dragenter', 'dragover']) drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('dragover') }, { signal })
-        for (const t of ['dragleave', 'dragend']) drop.addEventListener(t, (e) => { if (!drop.contains((e as DragEvent).relatedTarget as Node | null)) drop.classList.remove('dragover') }, { signal })
-        drop.addEventListener('drop', (e) => {
-          e.preventDefault()
-          drop.classList.remove('dragover')
-          if (e.dataTransfer && e.dataTransfer.files.length) addFiles([...e.dataTransfer.files])
-        }, { signal })
-      }
-    }
-    // A file dropped anywhere else would make the browser open it and lose the form.
-    const offTarget = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files') && !(photosOn && drop.contains(e.target as Node))
-    window.addEventListener('dragover', (e) => { if (offTarget(e)) { e.preventDefault(); e.dataTransfer!.dropEffect = 'none' } }, { signal })
-    window.addEventListener('drop', (e) => { if (offTarget(e)) e.preventDefault() }, { signal })
+    const photos = enhancePhotos(form, status.announce, signal)
 
     // ---- steps and sending ----
     let sending = false
@@ -271,9 +109,9 @@ export function HuQuoteForm() {
       sending = true
       send.disabled = true
       try {
-        if (inFlight.size) {
+        if (photos.hasUploadsInFlight()) {
           send.textContent = 'Uploading photos…'
-          await Promise.allSettled([...inFlight])
+          await photos.waitForUploads()
         }
         const r = await sendInquiry(form!)
         if (r.ok) {
@@ -283,14 +121,14 @@ export function HuQuoteForm() {
           steps.hidden = true
           $('hqRef').textContent = r.reference
           $('hqSent').hidden = false
-          for (const p of photos) if (p.url) { URL.revokeObjectURL(p.url); p.url = '' }
-          bringIntoView()
+          photos.releasePreviews()
+          bringFormIntoView(form!, GAP_BELOW_HEADER)
           $('hqSent').focus({ preventScroll: true })
           return
         }
         if (r.fieldErrors) {
           const ids: Record<string, string> = { project: 'hqProject', property: 'hqProperty', timing: 'hqTiming', zip: 'hqZip', notes: 'hqNotes', name: 'hqName', phone: 'hqPhone', email: 'hqEmail' }
-          const bad = Object.keys(ids).filter((k) => r.fieldErrors![k]).map((k) => { const el = $(ids[k]); setErr(el, r.fieldErrors![k]); return el as HTMLElement })
+          const bad = Object.keys(ids).filter((k) => r.fieldErrors![k]).map((k) => { const el = $(ids[k]); setFieldError(el, r.fieldErrors![k]); return el as HTMLElement })
           if (bad.some((el) => step1.contains(el))) goStep(1)
           if (bad.length) { report(bad.filter((el) => !el.closest('[hidden]'))); return }
           status.show(serverErrorMessage(phone)) // an error for a field the form doesn't show
@@ -328,8 +166,6 @@ export function HuQuoteForm() {
     step2.hidden = true
     syncCallTime()
 
-    window.genixHuQuote = { validZip: isZip, okType }
-
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
       $('hqT').value = ''
@@ -343,12 +179,7 @@ export function HuQuoteForm() {
       $('hqSent').hidden = true
       send.innerHTML = sendHTML
       send.disabled = false
-      for (const p of [...photos]) dropPhoto(p)
-      inFlight.clear()
-      $('hqPhotosErr').textContent = ''
-      if (photoBlock) { photoBlock.hidden = true; photoBlock.classList.remove('invalid') }
-      picker.removeAttribute('aria-describedby')
-      delete window.genixHuQuote
+      photos.reset()
     }
   })
   return null

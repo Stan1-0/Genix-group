@@ -397,9 +397,9 @@ test.describe('reel (desktop)', () => {
     expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).not.toMatch(/^(none|)$/)
   })
 
-  test('Lenis is exposed as window.genixLenis', async ({ page }) => {
+  test('Lenis smooth scrolling is on', async ({ page }) => {
     await settleMotion(page)
-    expect(await page.evaluate(() => typeof (window as unknown as { genixLenis?: object }).genixLenis)).toBe('object')
+    await expect(page.locator('html')).toHaveClass(/(^|\s)lenis(\s|$)/)
   })
 })
 

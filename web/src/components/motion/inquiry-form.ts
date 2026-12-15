@@ -1,6 +1,7 @@
 import { submitQuote } from '@/inquiries/actions'
 import { rateLimitedMessage, serverErrorMessage } from '@/inquiries/messages'
 import type { QuoteResult } from '@/inquiries/pipeline'
+import { scrollToElement } from './smooth-scroll'
 
 /** Behaviour shared by the script-enhanced inquiry forms (Logistics quote, Home Upgrade quote, Hub contact). */
 
@@ -36,6 +37,25 @@ export async function sendInquiry(form: HTMLFormElement, send: Send = submitQuot
 /** The visible message for a request the server refused (rate limit) or could not handle. */
 export const sendFailedMessage = (error: 'rate' | 'server' | undefined, phone: string | null) =>
   error === 'rate' ? rateLimitedMessage(phone) : serverErrorMessage(phone)
+
+/** Shows `message` as the error of an input or a pill group (fieldset): its `<id>Err` text, aria-invalid, and the
+    `invalid` class on the field's wrapper. An empty message clears the error. */
+export function setFieldError(el: HTMLElement, message: string) {
+  const error = document.getElementById(el.id + 'Err')
+  if (error) error.textContent = message
+  if (message) el.setAttribute('aria-invalid', 'true')
+  else el.removeAttribute('aria-invalid')
+  el.closest('.field, .pills, .photos')?.classList.toggle('invalid', !!message)
+}
+
+/** The sticky header's height when the page sets no --header CSS variable. */
+const DEFAULT_HEADER_HEIGHT = 76
+
+/** Scrolls `form` back into view when it has gone up under the sticky header, to `gap` pixels below the header. */
+export function bringFormIntoView(form: HTMLElement, gap = 0) {
+  const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header')) || DEFAULT_HEADER_HEIGHT
+  if (form.getBoundingClientRect().top < header) scrollToElement(form, -header - gap)
+}
 
 export const fieldsNeedAttention = (count: number) => (count === 1 ? '1 field needs attention.' : `${count} fields need attention.`)
 

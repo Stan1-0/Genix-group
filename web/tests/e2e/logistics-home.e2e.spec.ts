@@ -309,7 +309,7 @@ test.describe('confirmation scroll (short phone)', () => {
     const measure = () => page.evaluate(() => {
       const ref = document.getElementById('qRef')!.getBoundingClientRect()
       const title = document.querySelector('.sent-title')!.getBoundingClientRect()
-      return { refTop: ref.top, titleTop: title.top, titleBottom: title.bottom, vh: innerHeight, scrolling: !!window.genixLenis?.isScrolling }
+      return { refTop: ref.top, titleTop: title.top, titleBottom: title.bottom, vh: innerHeight, scrolling: document.documentElement.classList.contains('lenis-scrolling') }
     })
     // Lenis's smooth scroll settles: wait for the confirmation to sit where the assertions below want it, then for Lenis to idle.
     await expect.poll(async () => { const m = await measure(); return !m.scrolling && m.refTop >= 76 && m.titleTop >= 0 && m.titleBottom <= m.vh }, { timeout: 10_000 }).toBe(true)
@@ -367,7 +367,7 @@ test.describe('lanes (desktop)', () => {
     await gotoForm(page)
     await page.click('a[data-kind=move]')
     // Lenis's smooth scroll settles: the form has arrived (see the bounds asserted below) and Lenis is idle.
-    await expect.poll(() => page.evaluate(() => !window.genixLenis?.isScrolling && document.getElementById('quote-form')!.getBoundingClientRect().top < 400), { timeout: 10_000 }).toBe(true)
+    await expect.poll(() => page.evaluate(() => !document.documentElement.classList.contains('lenis-scrolling') && document.getElementById('quote-form')!.getBoundingClientRect().top < 400), { timeout: 10_000 }).toBe(true)
     const top = await page.evaluate(() => document.getElementById('quote-form')!.getBoundingClientRect().top)
     expect(top, 'form brought into view').toBeGreaterThanOrEqual(0)
     expect(top).toBeLessThan(400)

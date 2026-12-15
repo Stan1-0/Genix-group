@@ -1,11 +1,7 @@
 'use client'
-import Lenis from 'lenis'
 import { gsap, prefersReducedMotion, ScrollTrigger, SplitText } from './gsap'
+import { startSmoothScroll } from './smooth-scroll'
 import { useEnhance } from './useEnhance'
-
-declare global {
-  interface Window { genixLenis?: Lenis }
-}
 
 /** Division-site motion from design/shared/genix.js: Lenis wheel smoothing, [data-split]
     headline lines, [data-reveal] quiet reveals. Reduced motion: nothing moves. */
@@ -18,13 +14,7 @@ export function MotionRoot() {
     }
     root.classList.add('js-motion')
     const offset = -parseInt(getComputedStyle(root).getPropertyValue('--header')) || -76
-    // lerp 0.18, not the 0.1 default: smoothing the wheel costs latency on the one thing the
-    // user drives directly, and the default reads as the page lagging the finger.
-    const lenis = new Lenis({ lerp: 0.18, anchors: { offset } })
-    window.genixLenis = lenis
-    lenis.on('scroll', ScrollTrigger.update)
-    const tick = (t: number) => lenis.raf(t * 1000)
-    gsap.ticker.add(tick)
+    const stopSmoothScroll = startSmoothScroll(offset)
 
     const splits: SplitText[] = []
     const ctx = gsap.context(() => {})
@@ -106,9 +96,7 @@ export function MotionRoot() {
     return () => {
       splits.forEach((s) => s.revert())
       ctx.revert()
-      gsap.ticker.remove(tick)
-      lenis.destroy()
-      delete window.genixLenis
+      stopSmoothScroll()
       root.classList.remove('js-motion')
     }
   })

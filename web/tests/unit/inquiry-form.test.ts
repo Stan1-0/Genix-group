@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
+import './support/browser-stubs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { QuoteResult } from '@/inquiries/pipeline'
 
 // The real Server Action loads Payload; sendInquiry takes the action as an argument, so tests never call it.
 vi.mock('@/inquiries/actions', () => ({ submitQuote: vi.fn() }))
 
-const { SEND_TIMEOUT_MS, SendTimeoutError, createFormStatus, fieldsNeedAttention, sendFailedMessage, sendInquiry } = await import(
+const { SEND_TIMEOUT_MS, SendTimeoutError, bringFormIntoView, createFormStatus, fieldsNeedAttention, sendFailedMessage, sendInquiry, setFieldError } = await import(
   '@/components/motion/inquiry-form'
 )
 
@@ -163,5 +164,67 @@ describe('createFormStatus', () => {
     expect(el.textContent).toBe('')
     expect(el.classList.contains('sr-only')).toBe(true)
     expect(el.hasAttribute('style')).toBe(false)
+  })
+})
+
+describe('setFieldError', () => {
+  function field() {
+    document.body.innerHTML = '<div class="field"><input id="qName"><p id="qNameErr"></p></div>'
+    return document.getElementById('qName') as HTMLInputElement
+  }
+
+  it('shows the message and marks the input and its field invalid', () => {
+    const input = field()
+
+    setFieldError(input, 'Enter your name.')
+
+    expect(document.getElementById('qNameErr')!.textContent).toBe('Enter your name.')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.closest('.field')!.classList.contains('invalid')).toBe(true)
+  })
+
+  it('clears all three with an empty message', () => {
+    const input = field()
+    setFieldError(input, 'Enter your name.')
+
+    setFieldError(input, '')
+
+    expect(document.getElementById('qNameErr')!.textContent).toBe('')
+    expect(input.hasAttribute('aria-invalid')).toBe(false)
+    expect(input.closest('.field')!.classList.contains('invalid')).toBe(false)
+  })
+
+  it('marks a pill group invalid even without a message element', () => {
+    document.body.innerHTML = '<fieldset class="pills" id="hqProject"></fieldset>'
+    const group = document.getElementById('hqProject')!
+
+    setFieldError(group, "Choose what we're building.")
+
+    expect(group.classList.contains('invalid')).toBe(true)
+  })
+})
+
+describe('bringFormIntoView', () => {
+  function formAt(top: number) {
+    const form = document.createElement('form')
+    form.getBoundingClientRect = () => ({ top }) as DOMRect
+    form.scrollIntoView = vi.fn()
+    return form
+  }
+
+  it('scrolls a form that has gone up under the sticky header', () => {
+    const form = formAt(75)
+
+    bringFormIntoView(form)
+
+    expect(form.scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('leaves a form that starts at or below the header alone', () => {
+    const form = formAt(76)
+
+    bringFormIntoView(form)
+
+    expect(form.scrollIntoView).not.toHaveBeenCalled()
   })
 })

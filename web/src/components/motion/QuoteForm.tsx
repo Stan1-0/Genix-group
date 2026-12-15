@@ -1,12 +1,9 @@
 'use client'
+import { isSmoothScrolling } from './smooth-scroll'
 import { useEnhance } from './useEnhance'
-import { VISIBLE_STATUS_STYLE, createFormStatus, sendFailedMessage, sendInquiry } from './inquiry-form'
+import { VISIBLE_STATUS_STYLE, bringFormIntoView, createFormStatus, sendFailedMessage, sendInquiry, setFieldError } from './inquiry-form'
 import { serverErrorMessage } from '@/inquiries/messages'
 import { isEmail, isPhone, isZip } from '@/inquiries/rules'
-
-declare global {
-  interface Window { genixQuote?: { selectKind: (kind: string) => void; validZip: (v: string) => boolean } }
-}
 
 /** Logistics quote form from design/js/quote-form.js: two tabs, two steps, inline validation.
     Send posts the form through the submitQuote Server Action and shows the reference it returns
@@ -29,26 +26,11 @@ export function QuoteForm() {
     const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10) }
 
     // ---- errors ----
-    function setErr(input: HTMLElement, msg: string) {
-      $(input.id + 'Err').textContent = msg || ''
-      if (msg) input.setAttribute('aria-invalid', 'true')
-      else input.removeAttribute('aria-invalid')
-      input.closest('.field')!.classList.toggle('invalid', !!msg)
-    }
     function report(bad: HTMLElement[]) {
       status.reportInvalid(bad.length)
       if (!bad.length) return true
       bad[0].focus()
       return false
-    }
-
-    // ---- bring the form back into view when a step swap leaves it under the sticky header ----
-    function bringIntoView() {
-      const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header')) || 76
-      if (form!.getBoundingClientRect().top < header) {
-        if (window.genixLenis) window.genixLenis.scrollTo(form!, { offset: -header })
-        else form!.scrollIntoView({ block: 'start' })
-      }
     }
 
     // ---- tabs: swap the "what's moving" options, keep everything else ----
@@ -58,12 +40,12 @@ export function QuoteForm() {
       load.replaceChildren(placeholder, ...group.options)
       load.value = ''
       $('qPalletsField').hidden = true
-      setErr(load, '')
+      setFieldError(load, '')
     }
     function goStep(n: number) {
       step1.hidden = n !== 1
       step2.hidden = n !== 2
-      bringIntoView()
+      bringFormIntoView(form!)
       ;(n === 2 ? $('qStep2Title') : $('qStep1Title')).focus({ preventScroll: true })
     }
     function applyKind(kind: string) {
@@ -80,11 +62,11 @@ export function QuoteForm() {
     form.addEventListener('change', (e) => {
       const t = e.target as HTMLInputElement
       if (t.name === 'kind') applyKind(t.value)
-      if (t === (load as unknown)) { $('qPalletsField').hidden = load.value !== 'pallets'; setErr(load, '') }
+      if (t === (load as unknown)) { $('qPalletsField').hidden = load.value !== 'pallets'; setFieldError(load, '') }
       if (t.id === 'qFlex') {
         const date = $('qDate')
         date.disabled = t.checked
-        if (t.checked) { date.value = ''; setErr(date, '') }
+        if (t.checked) { date.value = ''; setFieldError(date, '') }
       }
     }, { signal })
     form.addEventListener('input', (e) => {
@@ -92,9 +74,9 @@ export function QuoteForm() {
       if (t.id === 'qFrom' || t.id === 'qTo') {
         const filtered = t.value.replace(/\D/g, '').slice(0, 5)
         if (filtered !== t.value) t.value = filtered
-        setErr(t, '')
+        setFieldError(t, '')
       } else if (t.closest && t.closest('.field') && $(t.id + 'Err')) {
-        setErr(t, '')
+        setFieldError(t, '')
       }
     }, { signal })
 
@@ -103,19 +85,19 @@ export function QuoteForm() {
       const bad: HTMLElement[] = []
       for (const zip of [$('qFrom'), $('qTo')]) {
         const msg = isZip(zip.value) ? '' : 'Enter a 5-digit ZIP code.'
-        setErr(zip, msg); if (msg) bad.push(zip)
+        setFieldError(zip, msg); if (msg) bad.push(zip)
       }
       const date = $('qDate')
       if (!$('qFlex').checked) {
         const msg = !date.value ? 'Pick a date, or tick Flexible.' : date.value < todayISO() ? 'Pick a date from today on.' : date.value > `${+todayISO().slice(0, 4) + 2}${todayISO().slice(4)}` ? 'Pick a date within the next two years.' : ''
-        setErr(date, msg); if (msg) bad.push(date)
+        setFieldError(date, msg); if (msg) bad.push(date)
       }
       const loadMsg = load.value ? '' : "Choose what's moving."
-      setErr(load, loadMsg); if (loadMsg) bad.push(load)
+      setFieldError(load, loadMsg); if (loadMsg) bad.push(load)
       if (load.value === 'pallets') {
         const pallets = $('qPallets'), n = +pallets.value
         const msg = Number.isInteger(n) && n >= 1 && n <= 26 ? '' : 'Enter 1 to 26 pallets.'
-        setErr(pallets, msg); if (msg) bad.push(pallets)
+        setFieldError(pallets, msg); if (msg) bad.push(pallets)
       }
       return report(bad)
     }
@@ -123,14 +105,14 @@ export function QuoteForm() {
       const bad: HTMLElement[] = []
       const name = $('qName')
       const nameMsg = name.value.trim() ? '' : 'Enter your name.'
-      setErr(name, nameMsg); if (nameMsg) bad.push(name)
+      setFieldError(name, nameMsg); if (nameMsg) bad.push(name)
       const phone = $('qPhone'), email = $('qEmail')
       const p = phone.value.trim(), m = email.value.trim()
       const neither = !p && !m ? 'Add a phone number or an email so we can reply.' : ''
       const phoneMsg = neither || (p && !isPhone(p) ? 'Enter a phone number with area code.' : '')
       const emailMsg = m && !isEmail(m) ? 'Enter an email like name@company.com.' : ''
-      setErr(phone, phoneMsg); if (phoneMsg) bad.push(phone)
-      setErr(email, emailMsg); if (emailMsg) bad.push(email)
+      setFieldError(phone, phoneMsg); if (phoneMsg) bad.push(phone)
+      setFieldError(email, emailMsg); if (emailMsg) bad.push(email)
       return report(bad)
     }
 
@@ -159,14 +141,14 @@ export function QuoteForm() {
             step2.hidden = true
             $('qRef').textContent = r.reference
             $('qSent').hidden = false
-            bringIntoView()
+            bringFormIntoView(form!)
             $('qSent').focus({ preventScroll: true })
             return
           }
           if (r.fieldErrors) {
             const order = ['from', 'to', 'date', 'load', 'pallets', 'name', 'phone', 'email'] as const
             const ids: Record<string, string> = { from: 'qFrom', to: 'qTo', date: 'qDate', load: 'qLoad', pallets: 'qPallets', name: 'qName', phone: 'qPhone', email: 'qEmail' }
-            const bad = order.filter((k) => r.fieldErrors![k]).map((k) => { const el = $(ids[k]); setErr(el, r.fieldErrors![k]!); return el })
+            const bad = order.filter((k) => r.fieldErrors![k]).map((k) => { const el = $(ids[k]); setFieldError(el, r.fieldErrors![k]!); return el })
             if (bad.some((el) => step1.contains(el))) goStep(1)
             report(bad)
             return
@@ -187,7 +169,7 @@ export function QuoteForm() {
         e.preventDefault()
         // Lenis is skipped under prefers-reduced-motion, so there's no smooth-scroll to bring
         // the form into view: do it ourselves in that case.
-        if (!window.genixLenis) form.scrollIntoView({ block: 'start' })
+        if (!isSmoothScrolling()) form.scrollIntoView({ block: 'start' })
         if (!$('qFrom').closest('[hidden]')) $('qFrom').focus({ preventScroll: true })
       }, { signal }))
 
@@ -197,8 +179,6 @@ export function QuoteForm() {
     step2.hidden = true
     $('qDate').min = todayISO()
     showOptions(kindOf())
-
-    window.genixQuote = { selectKind, validZip: isZip }
 
     // Back to the server-rendered (no-JS) state, so a StrictMode re-run starts clean.
     return () => {
@@ -215,7 +195,6 @@ export function QuoteForm() {
       for (const g of groups) g.el.replaceChildren(...g.options)
       load.replaceChildren(...originalLoadChildren)
       load.value = ''
-      delete window.genixQuote
     }
   })
   return null
